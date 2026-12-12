@@ -37,6 +37,10 @@ const faqs = [
     q: "What ages do you teach?",
     a: "We work with kids (age 6+), teens, and adults of all experience levels. It’s never too early — or too late — to start playing music.",
   },
+  {
+    q: "Are your instructors background checked?",
+    a: "Yes. Every Wynwood School of Music instructor is background checked before they teach, so you can feel confident about who's working with your child.",
+  },
 ];
 
 const testimonials = [
