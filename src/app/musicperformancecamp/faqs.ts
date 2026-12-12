@@ -23,6 +23,10 @@ export const campFaqs: CampFaq[] = [
     a: "Cancel 14+ days before your session starts and you get a full refund of the deposit. 7–13 days: 50% refund. 0–6 days: the deposit is non-refundable.",
   },
   {
+    q: "Are your camp instructors and staff background checked?",
+    a: "Yes. Every instructor and staff member working with campers is background checked, so you can feel confident about who's with your child during the camp day.",
+  },
+  {
     q: "Will there be lunch and breaks?",
     a: "Yes. Lunch + Community Hour runs 12:15–1:15 daily. Kids bring their own lunch or order delivery as a group. This is also when friendships form — which is half the reason kids come back.",
   },

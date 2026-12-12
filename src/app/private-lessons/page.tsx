@@ -37,7 +37,7 @@ export default function PrivateLessonsPage() {
           </h2>
           <p className="font-body text-wsm-gray text-base leading-relaxed">
             Students of all ages take private music lessons one on one with
-            professional musicians in Miami&rsquo;s Wynwood Art District. We
+            professional, background-checked musicians in Miami&rsquo;s Wynwood Art District. We
             teach guitar, piano, drums, voice, bass, saxophone, violin, and
             more &mdash; building the skills and confidence that lead to real
             performances and playing with others. As students grow, lessons
