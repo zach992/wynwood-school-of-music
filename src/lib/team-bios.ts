@@ -38,22 +38,6 @@ export const teamBios: TeamBio[] = [
     social: "@alexibanezzz",
   },
   {
-    slug: "vale-penaranda",
-    name: "Vale Peñaranda",
-    role: "Voice, Keyboard, Music Production, Songwriting",
-    portraitSrc: "/images/team/bios/vale-penaranda.jpg",
-    portraitPosition: "center 22%",
-    bioParagraphs: [
-      "Vale Peñaranda is a Bolivian artist based in Miami—a singer-songwriter, producer, arranger, sound engineer, and classically trained pianist who began her musical journey at age 10.",
-      "Her work blends pop, Latin rock, and soul, and she has performed on international stages, including the Suena Caracas Festival and the Berklee Performance Center.",
-      "She studied at Berklee College of Music and the Frost School of Music, where she worked with Grammy-winning mentors and developed her career both as an artist and in music production.",
-      "In 2022, she received the Eduardo Abaroa Award for Best Artistic Music Video and was selected for the Latin GRAMMY Cultural Foundation's Leading Ladies of Entertainment mentorship.",
-      "Now based in Miami, Vale continues to grow her career as both an artist and educator, bringing her experience on stage and behind the scenes into her teaching to inspire and guide her students.",
-    ],
-    philosophy: undefined,
-    social: "@valepenarandamusic",
-  },
-  {
     slug: "augusto-di-catarina",
     name: "Augusto Di Catarina",
     role: "Vocals, Guitar, Bass",
@@ -72,7 +56,7 @@ export const teamBios: TeamBio[] = [
     role: "Drums, Percussion",
     portraitSrc: "/images/team/bios/renzo-vargas.webp",
     bioParagraphs: [
-      "I started playing drums in 1995 when I was 13 years old went to Asm music studied with Over 15 different Drum teachers till I went to Miami-Dade college and studied with Jack Ciano, was fortunate to be able to play with Ed Calle popular music ensemble, Started teaching drums in 2008 after five years of private lessons schools around miami started to hear about my work and began working with different music schools, I am very fortunate to be able to work with kids ages 3 1/2 and up, and be part of wynwood school of music, YMU young musicians unite, South Pointe Elementary School, forte music academy, and private students",
+      "I started playing drums in 1995 when I was 13 years old went to Asm music studied with Over 15 different Drum teachers till I went to Miami-Dade college and studied with Jack Ciano, was fortunate to be able to play with Ed Calle popular music ensemble, Started teaching drums in 2008 after five years of private lessons schools around miami started to hear about my work and began working with different music schools, I am very fortunate to be able to work with kids, and be part of wynwood school of music, YMU young musicians unite, South Pointe Elementary School, forte music academy, and private students",
       "I love working with Wynwood School Of Music by acting as both a mentor and role model.",
       "I want to show them that there is more to music than just sound. Teaching a child to read and perform on the drums is a gift, it means giving them the ability to express themselves musically. I love seeing the students work on their songs and reading exercises, It is truly an honor to be able to work with Wynwood School Of Music and connect with my students through music and Drums. I live to teach my students to hear the beauty in every drum beat and every note. It is a rewarding experience that brightens both our futures.",
     ],
@@ -93,19 +77,6 @@ export const teamBios: TeamBio[] = [
     ],
     philosophy: undefined,
     social: "@angelprz__",
-  },
-  {
-    slug: "yamil-granda",
-    name: "Yamil Granda",
-    role: "Bass, Guitar",
-    portraitSrc: "/images/team/bios/yamil-granda.jpg",
-    bioParagraphs: [
-      "Yamil started off playing guitar and bass for church services and developed an enjoyment for playing live music. He now plays and records for various local acts in and around Miami Fl.",
-      "Yamil has been teaching music around 5 years and has experience with all types of age ranges and skill levels. He believes that everyone should enjoy playing music, whether casually with friends, professionally with a band, or anywhere in between! He has guided many students to their own unique and specific goals.",
-      "As a teacher, he believes in the individuality of the student and using their musical likes and interests to create a unique path forward for them to progress while enjoying the level they are in. Being self taught for the first part of his musical journey, Yamil knows what it's like to feel aimless and frustrated with progress and uses that knowledge to keep an engaging path for students while focusing on technique and avoiding pitfalls that can cause frustration or pains later on.",
-    ],
-    philosophy: undefined,
-    social: "@Yamil_Granda",
   },
   {
     slug: "patricio-acevedo",
@@ -152,7 +123,7 @@ export const teamBios: TeamBio[] = [
     bioParagraphs: [
       "Isabella Varela is a Miami-based professional vocalist who performs throughout South Florida and is dedicated to sharing her love for music through teaching. She began singing at 10 years old and has trained extensively with highly acclaimed instructors throughout her musical education.",
       "Although classically trained, Isabella developed a deep passion for jazz during her senior year and has since dedicated herself to exploring the richness of the American songbook and the jazz tradition through both performance and study.",
-      "With experience in both classical and jazz styles, Isabella is passionate about helping students of all ages build confidence, strengthen vocal technique, and develop their own artistic voice.",
+      "With experience in both classical and jazz styles, Isabella is passionate about helping students ages 6 and up build confidence, strengthen vocal technique, and develop their own artistic voice.",
     ],
     philosophy:
       "Vocal lessons should be personalized to each student's goals and musical interests — a supportive environment where singers can explore and grow through the music they love.",
@@ -185,19 +156,6 @@ export const teamBios: TeamBio[] = [
     ],
     philosophy: undefined,
     social: "@jaimesguitar / @officialstellus",
-  },
-  {
-    slug: "kali-fong",
-    name: "Kali Fong",
-    role: "Voice",
-    portraitSrc: "/images/team/bios/kali-fong.webp",
-    bioParagraphs: [
-      "Kali Fong is a mezzo-soprano originally from St. Petersburg, Florida, now based in Miami. She has performed title roles including Aeneas in Dido and Aeneas, Tolomeo in Giulio Cesare, and Carmen in Carmen, appearing with Santa Fe Opera, Florida Grand Opera, and the Vienna Summer Music Festival.",
-      "Alongside her singing, Kali is a stage director and has directed multiple shows with Florida Grand Opera. Beyond opera, she has worked across a variety of pop styles and musical theatre.",
-      "Kali studied at Florida International University, earning her bachelor's degree in Classical Voice Performance.",
-    ],
-    philosophy: undefined,
-    social: "@kalifongmezzo",
   },
   {
     slug: "mitchell-mattox",

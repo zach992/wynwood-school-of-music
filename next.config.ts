@@ -3,11 +3,9 @@ import type { NextConfig } from "next";
 const instructorSlugs = [
   "leo-cattani",
   "alex-ibanez",
-  "vale-penaranda",
   "augusto-di-catarina",
   "renzo-vargas",
   "angel-perez",
-  "yamil-granda",
   "patricio-acevedo",
   "aj-hill",
   // Previously a student/testimonial page on the old Squarespace site; now an
@@ -19,6 +17,9 @@ const instructorSlugs = [
 // root-level Squarespace URL and the retired /team/[slug] route (live and
 // indexed since launch) redirect to /team so neither 404s.
 const retiredInstructorSlugs = [
+  "vale-penaranda",
+  "yamil-granda",
+  "kali-fong",
   "sergio-zavala",
   "jake-mongin",
   "nestor-rigaud",
