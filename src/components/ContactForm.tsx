@@ -49,6 +49,7 @@ export default function ContactForm() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [subjectsError, setSubjectsError] = useState(false);
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement>
   ) {
@@ -57,6 +58,7 @@ export default function ContactForm() {
   }
 
   function handleSubjectToggle(subject: string) {
+    setSubjectsError(false);
     setFormData((prev) => ({
       ...prev,
       subjects: prev.subjects.includes(subject)
@@ -67,7 +69,18 @@ export default function ContactForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (guard.isLikelyBot()) return;
+    const botReason = guard.botReason();
+    if (botReason === "honeypot") return; // stay silent so bots learn nothing
+    if (botReason === "too-fast") {
+      setSubmitError("Please try again in a moment.");
+      return;
+    }
+    // "Subject(s)" is labeled (required); require at least one checkbox.
+    if (formData.subjects.length === 0) {
+      setSubjectsError(true);
+      document.getElementById("contact-subject-0")?.focus();
+      return;
+    }
     if (submitting) return;
 
     setSubmitting(true);
@@ -123,16 +136,21 @@ export default function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Student Name */}
-      <div>
-        <p className={labelClass}>Student Name</p>
+      <fieldset className="min-w-0 border-0 p-0 m-0">
+        <legend className={labelClass}>Student Name</legend>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="contact-student-first-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               First Name {requiredBadge}
             </label>
             <input
+              id="contact-student-first-name"
               type="text"
               name="studentFirstName"
+              autoComplete="section-student given-name"
               required
               value={formData.studentFirstName}
               onChange={handleChange}
@@ -140,12 +158,17 @@ export default function ContactForm() {
             />
           </div>
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="contact-student-last-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               Last Name {requiredBadge}
             </label>
             <input
+              id="contact-student-last-name"
               type="text"
               name="studentLastName"
+              autoComplete="section-student family-name"
               required
               value={formData.studentLastName}
               onChange={handleChange}
@@ -153,11 +176,11 @@ export default function ContactForm() {
             />
           </div>
         </div>
-      </div>
+      </fieldset>
 
       {/* Date of Birth */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="contact-dob" className={labelClass}>
           Student&apos;s Date of Birth {requiredBadge}
         </label>
         <p className="font-body text-wsm-gray-dark text-xs mb-2">
@@ -166,8 +189,10 @@ export default function ContactForm() {
           No students under 4 years of age.
         </p>
         <input
+          id="contact-dob"
           type="date"
           name="dob"
+          autoComplete="bday"
           required
           value={formData.dob}
           onChange={handleChange}
@@ -176,16 +201,17 @@ export default function ContactForm() {
       </div>
 
       {/* Lesson Type */}
-      <div>
-        <p className={labelClass}>
+      <fieldset className="min-w-0 border-0 p-0 m-0">
+        <legend className={labelClass}>
           Private lessons or a band program? {requiredBadge}
-        </p>
+        </legend>
         <p className="font-body text-wsm-gray-dark text-xs mb-3">
           Band programs require enrollment in private lessons.
         </p>
         <div className="space-y-2">
           <label className="flex items-center gap-3 cursor-pointer group">
             <input
+              id="contact-lesson-type-private"
               type="radio"
               name="lessonType"
               value="Private Lessons"
@@ -200,6 +226,7 @@ export default function ContactForm() {
           </label>
           <label className="flex items-center gap-3 cursor-pointer group">
             <input
+              id="contact-lesson-type-band"
               type="radio"
               name="lessonType"
               value="Band and Private Lesson"
@@ -212,21 +239,27 @@ export default function ContactForm() {
             </span>
           </label>
         </div>
-      </div>
+      </fieldset>
 
       {/* Subjects */}
-      <div>
-        <p className={labelClass}>Subject(s) {requiredBadge}</p>
-        <div className="mt-2 space-y-2">
-          {subjects.map((subject) => (
+      <fieldset className="min-w-0 border-0 p-0 m-0">
+        <legend className={labelClass}>Subject(s) {requiredBadge}</legend>
+        <div
+          className="mt-2 space-y-2"
+          aria-describedby={subjectsError ? "contact-subjects-error" : undefined}
+        >
+          {subjects.map((subject, index) => (
             <label
               key={subject}
+              htmlFor={"contact-subject-" + index}
               className="flex items-center gap-3 cursor-pointer group"
             >
               <input
+                id={"contact-subject-" + index}
                 type="checkbox"
                 checked={formData.subjects.includes(subject)}
                 onChange={() => handleSubjectToggle(subject)}
+                aria-invalid={subjectsError || undefined}
                 className="accent-wsm-accent"
               />
               <span className="font-body text-wsm-gray text-sm group-hover:text-white transition-colors">
@@ -235,14 +268,24 @@ export default function ContactForm() {
             </label>
           ))}
         </div>
-      </div>
+        {subjectsError && (
+          <p
+            id="contact-subjects-error"
+            className="font-body text-red-300 text-sm mt-2"
+            role="alert"
+          >
+            Please select at least one subject.
+          </p>
+        )}
+      </fieldset>
 
       {/* Experience */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="contact-experience" className={labelClass}>
           How many years of experience do you or your child have? {requiredBadge}
         </label>
         <input
+          id="contact-experience"
           type="text"
           name="experience"
           required
@@ -253,44 +296,58 @@ export default function ContactForm() {
       </div>
 
       {/* Parent / Guardian Name */}
-      <div>
-        <p className={labelClass}>Parent / Guardian Name</p>
+      <fieldset className="min-w-0 border-0 p-0 m-0">
+        <legend className={labelClass}>Parent / Guardian Name</legend>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="contact-parent-first-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               First Name {requiredBadge}
             </label>
             <input
+              id="contact-parent-first-name"
               type="text"
               name="parentFirstName"
+              autoComplete="section-parent given-name"
+              required
               value={formData.parentFirstName}
               onChange={handleChange}
               className={inputClass}
             />
           </div>
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="contact-parent-last-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               Last Name {requiredBadge}
             </label>
             <input
+              id="contact-parent-last-name"
               type="text"
               name="parentLastName"
+              autoComplete="section-parent family-name"
+              required
               value={formData.parentLastName}
               onChange={handleChange}
               className={inputClass}
             />
           </div>
         </div>
-      </div>
+      </fieldset>
 
       {/* Parent Phone */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="contact-parent-phone" className={labelClass}>
           Parent / Guardian Phone Number {requiredBadge}
         </label>
         <input
+          id="contact-parent-phone"
           type="tel"
           name="parentPhone"
+          autoComplete="tel"
           required
           value={formData.parentPhone}
           onChange={handleChange}
@@ -300,12 +357,14 @@ export default function ContactForm() {
 
       {/* Parent Email */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="contact-parent-email" className={labelClass}>
           Parent / Guardian Email {requiredBadge}
         </label>
         <input
+          id="contact-parent-email"
           type="email"
           name="parentEmail"
+          autoComplete="email"
           required
           value={formData.parentEmail}
           onChange={handleChange}
@@ -315,13 +374,14 @@ export default function ContactForm() {
 
       {/* How did you hear about us */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="contact-hear-about-us" className={labelClass}>
           How did you hear about us? {requiredBadge}
         </label>
         <p className="font-body text-wsm-gray-dark text-xs mb-2">
           Referred by a friend, Facebook, Instagram, Google, Print Advertising, Other
         </p>
         <input
+          id="contact-hear-about-us"
           type="text"
           name="hearAboutUs"
           required

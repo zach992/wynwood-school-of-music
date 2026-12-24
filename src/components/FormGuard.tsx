@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
  * (see FORMS.md). Client-side checks are belt-and-suspenders.
  */
 
-const MIN_HUMAN_FILL_MS = 3_000;
+const MIN_HUMAN_FILL_MS = 1_500;
 
 export function useFormGuard() {
   // Stamp the render time after mount so it's pure during render.
@@ -27,11 +27,22 @@ export function useFormGuard() {
   }, []);
   const [honeypot, setHoneypot] = useState("");
 
+  /**
+   * Why a submission would be dropped, or null if it looks human.
+   *   "honeypot" — hidden field filled; callers keep dropping these silently.
+   *   "too-fast" — submitted within MIN_HUMAN_FILL_MS of render (or before the
+   *                mount effect ran); callers show a "try again" message so a
+   *                real visitor doesn't think a dropped submit went through.
+   */
+  function botReason(): "honeypot" | "too-fast" | null {
+    if (honeypot !== "") return "honeypot";
+    if (renderedAtRef.current === 0) return "too-fast"; // effect hasn't run; treat as too fast
+    if (Date.now() - renderedAtRef.current < MIN_HUMAN_FILL_MS) return "too-fast";
+    return null;
+  }
+
   function isLikelyBot() {
-    if (honeypot !== "") return true;
-    if (renderedAtRef.current === 0) return true; // effect hasn't run; treat as too fast
-    if (Date.now() - renderedAtRef.current < MIN_HUMAN_FILL_MS) return true;
-    return false;
+    return botReason() !== null;
   }
 
   function payload() {
@@ -50,6 +61,7 @@ export function useFormGuard() {
     honeypot,
     setHoneypot,
     isLikelyBot,
+    botReason,
     payload,
   };
 }

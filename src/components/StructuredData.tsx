@@ -14,6 +14,131 @@ export default function StructuredData() {
     telephone: `+1-${siteData.phone}`,
     email: siteData.email,
     priceRange: "$$",
+    description:
+      "After-school and weekend music school in Miami's Wynwood Art District offering private music lessons for ages 6+ and band programs for ages 8+.",
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Programs & Pricing",
+      itemListElement: [
+        {
+          "@type": "Offer",
+          name: "Private lessons, 30 minutes, 1x/week",
+          itemOffered: {
+            "@type": "Service",
+            name: "Private music lessons (30 minutes, 1x/week)",
+          },
+          price: 210,
+          priceCurrency: "USD",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: 210,
+            priceCurrency: "USD",
+            unitText: "per month",
+            referenceQuantity: {
+              "@type": "QuantitativeValue",
+              value: 1,
+              unitCode: "MON",
+            },
+          },
+        },
+        {
+          "@type": "Offer",
+          name: "Private lessons, 45 minutes, 1x/week",
+          itemOffered: {
+            "@type": "Service",
+            name: "Private music lessons (45 minutes, 1x/week)",
+          },
+          price: 250,
+          priceCurrency: "USD",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: 250,
+            priceCurrency: "USD",
+            unitText: "per month",
+            referenceQuantity: {
+              "@type": "QuantitativeValue",
+              value: 1,
+              unitCode: "MON",
+            },
+          },
+        },
+        {
+          "@type": "Offer",
+          name: "Private lessons, 60 minutes, 1x/week",
+          itemOffered: {
+            "@type": "Service",
+            name: "Private music lessons (60 minutes, 1x/week)",
+          },
+          price: 290,
+          priceCurrency: "USD",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: 290,
+            priceCurrency: "USD",
+            unitText: "per month",
+            referenceQuantity: {
+              "@type": "QuantitativeValue",
+              value: 1,
+              unitCode: "MON",
+            },
+          },
+        },
+        {
+          "@type": "Offer",
+          name: "Private lessons, 90 minutes, 1x/week",
+          itemOffered: {
+            "@type": "Service",
+            name: "Private music lessons (90 minutes, 1x/week)",
+          },
+          price: 410,
+          priceCurrency: "USD",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: 410,
+            priceCurrency: "USD",
+            unitText: "per month",
+            referenceQuantity: {
+              "@type": "QuantitativeValue",
+              value: 1,
+              unitCode: "MON",
+            },
+          },
+        },
+        {
+          "@type": "Offer",
+          name: "Band programs, weekly 90-minute rehearsal",
+          description:
+            "Weekly 90-minute band rehearsal. Private lessons required.",
+          itemOffered: {
+            "@type": "Service",
+            name: "Band programs (weekly 90-minute rehearsal)",
+          },
+          price: 225,
+          priceCurrency: "USD",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: 225,
+            priceCurrency: "USD",
+            unitText: "per month",
+            referenceQuantity: {
+              "@type": "QuantitativeValue",
+              value: 1,
+              unitCode: "MON",
+            },
+          },
+        },
+        {
+          "@type": "Offer",
+          name: "Free 30-minute private trial lesson",
+          itemOffered: {
+            "@type": "Service",
+            name: "Free 30-minute private trial lesson",
+          },
+          price: 0,
+          priceCurrency: "USD",
+        },
+      ],
+    },
     address: {
       "@type": "PostalAddress",
       streetAddress: siteData.address.street,

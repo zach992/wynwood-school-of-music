@@ -188,7 +188,7 @@ export default function CampPageClient() {
 
   // Derive the camper's age from the birthday. Mirrors the server's calcAge:
   // null means an impossible date (unparseable, future, or implausibly old).
-  // Used both for the soft 8–14 note and to gate checkout against junk dates.
+  // Used both for the soft under-6 note and to gate checkout against junk dates.
   const camperAgeFromDob = (() => {
     const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(camperDob);
     if (!parts) return null;
@@ -210,13 +210,13 @@ export default function CampPageClient() {
     return age >= 0 && age <= 120 ? age : null;
   })();
   const ageOutOfRange =
-    camperAgeFromDob != null && (camperAgeFromDob < 8 || camperAgeFromDob > 14);
+    camperAgeFromDob != null && camperAgeFromDob < 6;
 
   const formValid =
     picks.length > 0 &&
     camperName.trim().length > 1 &&
     // Require a real birthday (not just non-empty) so an impossible date typed
-    // past the input's min/max can't launch checkout. Out-of-8–14 ages still
+    // past the input's min/max can't launch checkout. Under-6 ages still
     // pass — they only trigger the soft note above.
     camperAgeFromDob !== null &&
     parentName.trim().length > 1 &&
@@ -340,7 +340,7 @@ export default function CampPageClient() {
                 Your child<br />steps on<br /><em>the stage.</em>
               </h1>
               <p className="hero-sub">
-                A week-long, fully immersive camp where 8–14 year-olds learn like real musicians, with band rehearsals, sectionals, workshops, and a live Friday showcase in the heart of Wynwood.
+                A week-long, fully immersive camp where kids ages 6 and up learn like real musicians, with band rehearsals, sectionals, workshops, and a live Friday showcase in the heart of Wynwood.
               </p>
               <div className="hero-ctas">
                 <a href="#sessions" className="btn btn-primary">Reserve a Session <span className="arrow">→</span></a>
@@ -349,7 +349,7 @@ export default function CampPageClient() {
               <div className="hero-facts">
                 <div className="hero-fact">
                   <div className="label">Ages</div>
-                  <div className="value">8 – 14</div>
+                  <div className="value">6+</div>
                 </div>
                 <div className="hero-fact">
                   <div className="label">Hours</div>
@@ -922,7 +922,7 @@ export default function CampPageClient() {
               />
               {ageOutOfRange && (
                 <p className="modal-hint">
-                  Camp is designed for ages 8&ndash;14 &mdash; you can still reserve a spot.
+                  Camp is for ages 6 and up &mdash; you can still reserve a spot.
                 </p>
               )}
             </div>

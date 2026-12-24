@@ -83,6 +83,13 @@ export default function OurBandsPage() {
                 confidence, musicianship, and stage presence through real
                 performance experiences.
               </p>
+              <p className="font-body text-wsm-gray text-base leading-relaxed mt-4 mb-8">
+                Band programs are for ages 8+, with students placed alongside
+                others of similar age and skill level. Bands meet for a weekly
+                90-minute rehearsal at $225 per month. Band students are
+                required to take private lessons, so each student keeps making
+                progress and the whole band can keep moving forward together.
+              </p>
               <Button href="/contact">Sign Up Today</Button>
             </div>
             <div className="relative w-full aspect-[4/3]">

@@ -62,7 +62,12 @@ export default function CampSignupForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (guard.isLikelyBot()) return;
+    const botReason = guard.botReason();
+    if (botReason === "honeypot") return; // stay silent so bots learn nothing
+    if (botReason === "too-fast") {
+      setSubmitError("Please try again in a moment.");
+      return;
+    }
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);

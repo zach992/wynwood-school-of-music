@@ -56,7 +56,7 @@ export default function WgvPage() {
               We&rsquo;re excited to welcome the Walt Grace family to the
               Wynwood School of Music. By providing high-quality private
               lessons, youth bands, and performing ensembles, Wynwood School of
-              Music offers students of all ages a fun and safe community to
+              Music offers students ages 6 and up a fun and safe community to
               realize their full potential as musicians.
             </p>
 
@@ -99,7 +99,7 @@ export default function WgvPage() {
                 WYNWOOD SCHOOL OF MUSIC
               </p>
               <p className="font-body text-wsm-gray text-sm leading-relaxed mb-3">
-                1260 NW 29th St. Unit 103
+                1260 NW 29th St. Suite 103
                 <br />
                 Miami, FL 33142
               </p>

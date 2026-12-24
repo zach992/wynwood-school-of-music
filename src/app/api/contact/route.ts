@@ -98,6 +98,24 @@ export async function POST(req: NextRequest) {
   if (checkSpamGuard(body)) return discardedResponse();
 
   const { website: _hp, _elapsedMs: _t, _attribution, ...payload } = body;
+
+  // Parent / Guardian Name (first and last) and Subject(s) are labeled
+  // "(required)" on the form, which enforces them in the browser. Enforce the
+  // same rules here so a direct POST can't create a lead without them.
+  const filled = (v: unknown) => typeof v === "string" && v.trim() !== "";
+  const hasSubject =
+    Array.isArray(payload.subjects) &&
+    payload.subjects.some((s) => filled(s));
+  if (
+    !filled(payload.parentFirstName) ||
+    !filled(payload.parentLastName) ||
+    !hasSubject
+  ) {
+    return new Response(
+      JSON.stringify({ error: "Missing required fields" }),
+      { status: 400, headers: { "content-type": "application/json" } }
+    );
+  }
   const { emailSubject, emailBody } = buildEmail(payload);
   const studentAge = calcAge(payload.dob);
   const subjectsArr = Array.isArray(payload.subjects)

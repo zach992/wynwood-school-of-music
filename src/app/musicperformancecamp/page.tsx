@@ -5,9 +5,9 @@ import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 import "./camp.css";
 
 export const metadata: Metadata = {
-  title: "Summer Music Camp in Miami (Ages 8–14)",
+  title: "Summer Music Camp in Miami (Ages 6+)",
   description:
-    "Summer Music Performance Camp in Wynwood, Miami. Ages 8–14. Live band training, professional instructors, Friday showcases. Early bird pricing until May 15.",
+    "Summer Music Performance Camp in Wynwood, Miami. Ages 6 and up. Live band training, professional instructors, Friday showcases. Early bird pricing until May 15.",
   alternates: { canonical: "/musicperformancecamp" },
 };
 

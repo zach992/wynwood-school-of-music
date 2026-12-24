@@ -188,7 +188,7 @@ export default function ProgramsAndPricingPage() {
               </h3>
 
               <p className="font-body text-white font-bold text-lg mb-1">
-                Ages 7+*
+                Ages 8+*
               </p>
               <p className="font-body text-wsm-gray italic text-sm mb-6">
                 *Placement based on age + skill level
