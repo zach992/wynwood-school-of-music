@@ -16,18 +16,15 @@ type Instructor = { name: string; role: string; imageSrc: string; slug: string; 
 const instructors: Instructor[] = [
   { name: "Leo Cattani", role: "Keyboard, Trumpet, Music Theory", imageSrc: "/images/team/leo-cattani.webp", slug: "leo-cattani" },
   { name: "Alex Ibanez", role: "Drums, Percussion", imageSrc: "/images/team/alex-ibanez.webp", slug: "alex-ibanez" },
-  { name: "Vale Pe\u00f1aranda", role: "Voice, Keyboard, Music Production, Songwriting", imageSrc: "/images/team/vale-penaranda.jpg", slug: "vale-penaranda", imagePosition: "center 22%" },
   { name: "Augusto Di Catarina", role: "Voice, Guitar, Bass, Keyboard, Ukulele", imageSrc: "/images/team/augusto-di-catarina.webp", slug: "augusto-di-catarina" },
   { name: "Renzo Vargas", role: "Drums, Percussion", imageSrc: "/images/team/renzo-vargas.webp", slug: "renzo-vargas" },
   { name: "Angel Perez", role: "Keyboard, Music Theory", imageSrc: "/images/team/angel-perez.jpg", slug: "angel-perez" },
-  { name: "Yamil Granda", role: "Bass, Guitar", imageSrc: "/images/team/yamil-granda.jpg", slug: "yamil-granda" },
   { name: "Patricio Acevedo", role: "Strings (Violin, Viola, Cello)", imageSrc: "/images/team/patricio-acevedo.webp", slug: "patricio-acevedo" },
   { name: "AJ Hill", role: "Saxophone, Voice, Drums", imageSrc: "/images/team/aj-hill.webp", slug: "aj-hill" },
   { name: "Ana Liu", role: "Guitar, Music Production", imageSrc: "/images/team/ana-liu.webp", slug: "ana-liu" },
   { name: "Isabella Varela", role: "Voice", imageSrc: "/images/team/isabella-varela.webp", slug: "isabella-varela" },
   { name: "Enrique Pulley", role: "Drums, Music Production, Piano, Guitar", imageSrc: "/images/team/enrique-pulley.webp", slug: "enrique-pulley" },
   { name: "Juan Jaimes", role: "Guitar, Bass, Music Theory", imageSrc: "/images/team/juan-jaimes.webp", slug: "juan-jaimes" },
-  { name: "Kali Fong", role: "Voice", imageSrc: "/images/team/kali-fong.webp", slug: "kali-fong" },
   { name: "Mitchell Mattox", role: "Drums, Piano, Guitar, Bass", imageSrc: "/images/team/mitchell-mattox.webp", slug: "mitchell-mattox" },
 ];
 
