@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   // unparseable dates, future dates, and implausible ages (>120), so a null here
   // means the birthday is impossible — reject before creating any Stripe/Airtable
   // row. (The client's min/max are UI-only and not enforced on the onClick path.)
-  // Note: this rejects only *impossible* dates, not out-of-8–14 ages — those are
+  // Note: this rejects only *impossible* dates, not under-6 ages — those are
   // intentionally allowed with a soft warning. isRealISODate also rejects
   // calendar-impossible dates that new Date() would silently normalize (e.g.
   // "2015-02-31" → Mar 3), which calcAge alone would accept.
@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
   breakdownLines.push(`Remaining balance: $${balanceOwed}  (invoiced separately before camp begins)`);
   breakdownLines.push("");
   breakdownLines.push(`${sessionsHuman}`);
-  breakdownLines.push(`Ages 8–14 · 9 AM – 3:30 PM · Friday showcase included`);
+  breakdownLines.push(`Ages 6 and up · 9 AM – 3:30 PM · Friday showcase included`);
 
   const lineItems = [
     {
