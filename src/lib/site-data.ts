@@ -3,7 +3,7 @@ export const siteData = {
   phone: "305-359-5515",
   email: "info@wynwoodschoolofmusic.com",
   address: {
-    street: "1260 NW 29th St. Unit 103",
+    street: "1260 NW 29th St. Suite 103",
     city: "Miami",
     state: "FL",
     zip: "33142",

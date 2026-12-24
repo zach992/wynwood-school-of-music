@@ -5,7 +5,7 @@ import BreadcrumbSchema from "@/components/BreadcrumbSchema";
 export const metadata = {
   title: "Private Music Lessons in Miami — Guitar, Piano, Drums, Voice & More",
   description:
-    "Private music lessons for all ages in Miami — guitar, piano, drums, voice, bass, saxophone, violin and more. One-on-one instruction with professional musicians in Wynwood.",
+    "Private music lessons for ages 6 and up in Miami — guitar, piano, drums, voice, bass, saxophone, violin and more. One-on-one instruction with professional musicians in Wynwood.",
   alternates: { canonical: "/private-lessons" },
 };
 
@@ -36,14 +36,16 @@ export default function PrivateLessonsPage() {
             Learn. Grow. Perform.
           </h2>
           <p className="font-body text-wsm-gray text-base leading-relaxed">
-            Students of all ages take private music lessons one on one with
+            Students ages 6 and up take private music lessons one on one with
             professional, background-checked musicians in Miami&rsquo;s Wynwood Art District. We
             teach guitar, piano, drums, voice, bass, saxophone, violin, and
             more &mdash; building the skills and confidence that lead to real
             performances and playing with others. As students grow, lessons
             naturally open the door to bands, recitals, and live shows. Each
             lesson helps turn practice into real musical experiences on stage
-            and beyond.
+            and beyond. Current students can take lessons virtually when
+            they&rsquo;re traveling or otherwise can&rsquo;t make it to the
+            studio.
           </p>
         </div>
       </section>

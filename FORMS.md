@@ -16,7 +16,7 @@ Last updated: 2026-09-10
 Every form ships with two invisible spam guards via `src/components/FormGuard.tsx`:
 
 1. **Honeypot field** — a hidden `<input name="website">` off-screen. Real users never see it; scripted bots fill every field they encounter.
-2. **Time-to-submit check** — submissions arriving within 3 seconds of the form rendering are dropped. Bots fill forms in milliseconds.
+2. **Time-to-submit check** — submissions arriving within 1.5 seconds of the form rendering are dropped. Bots fill forms in milliseconds.
 
 Both checks run client-side today (silent no-op if either trips). When we wire the API routes, the **server must enforce them too** — client checks alone are bypassable.
 

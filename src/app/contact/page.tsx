@@ -35,9 +35,10 @@ export default function ContactPage() {
                 team will contact you within 24 hours.
               </p>
               <p className="font-body text-wsm-gray text-sm leading-relaxed">
-                Please note: Private lessons may be taken in-person or
-                virtually. Band rehearsals take place in-person here at the
-                school.
+                Please note: Private lessons take place in person at our
+                Wynwood studio. Current students can take lessons virtually
+                when they&rsquo;re traveling. Band rehearsals take place
+                in-person here at the school.
               </p>
             </div>
 
@@ -59,7 +60,7 @@ export default function ContactPage() {
                     WYNWOOD SCHOOL OF MUSIC
                   </p>
                   <p className="font-body text-wsm-gray text-sm leading-relaxed">
-                    1260 NW 29th St. Unit 103
+                    1260 NW 29th St. Suite 103
                     <br />
                     Miami, FL 33142
                   </p>

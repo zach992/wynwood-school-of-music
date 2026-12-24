@@ -1,0 +1,27 @@
+{
+  "name": "Wynwood School of Music",
+  "description": "Public information about Wynwood School of Music, a music school in Miami's Wynwood Art District offering in-person private lessons (ages 6+), band programs (ages 8+), and a summer camp. This file is read-only and describes public pages. There is no API for signing up; sign-ups happen through the website's sign-up form.",
+  "url": "https://www.wynwoodschoolofmusic.com",
+  "readOnly": true,
+  "contact": {
+    "phone": "305-359-5515",
+    "email": "info@wynwoodschoolofmusic.com",
+    "address": "1260 NW 29th St Suite 103, Miami, FL 33142"
+  },
+  "pages": [
+    { "name": "Programs & Pricing", "url": "https://www.wynwoodschoolofmusic.com/programs-and-pricing", "description": "Ages, monthly prices, instruments, and band levels." },
+    { "name": "Private Lessons", "url": "https://www.wynwoodschoolofmusic.com/private-lessons", "description": "Private lesson details." },
+    { "name": "Band Programs", "url": "https://www.wynwoodschoolofmusic.com/our-bands", "description": "Band levels and approach." },
+    { "name": "Summer Camp", "url": "https://www.wynwoodschoolofmusic.com/musicperformancecamp", "description": "Summer camp details and FAQ." },
+    { "name": "Free Trial Lesson", "url": "https://www.wynwoodschoolofmusic.com/trial-music-lesson", "description": "Free trial lesson details, terms, and FAQ." },
+    { "name": "Team", "url": "https://www.wynwoodschoolofmusic.com/team", "description": "Instructors." },
+    { "name": "Recitals", "url": "https://www.wynwoodschoolofmusic.com/recitals", "description": "Upcoming student performances." }
+  ],
+  "signUp": {
+    "method": "website form only",
+    "signUpForm": "https://www.wynwoodschoolofmusic.com/contact",
+    "freeTrialForm": "https://www.wynwoodschoolofmusic.com/trial-music-lesson#signup",
+    "note": "To sign up or request a free trial, open the form page in a browser and complete it there. The school team then calls to follow up. Do not submit the form programmatically."
+  },
+  "moreInfo": "https://www.wynwoodschoolofmusic.com/llms.txt"
+}

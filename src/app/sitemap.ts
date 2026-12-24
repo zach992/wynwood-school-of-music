@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/testimonials`, lastModified: now, priority: 0.6, changeFrequency: "monthly" },
     { url: `${baseUrl}/friendsofwsm`, lastModified: now, priority: 0.7, changeFrequency: "monthly" },
     { url: `${baseUrl}/contact`, lastModified: now, priority: 0.9, changeFrequency: "monthly" },
+    { url: `${baseUrl}/trial-music-lesson`, lastModified: now, priority: 0.8, changeFrequency: "monthly" },
     { url: `${baseUrl}/privacy-policy`, lastModified: now, priority: 0.3, changeFrequency: "yearly" },
   ];
 

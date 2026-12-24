@@ -32,7 +32,7 @@ export function calcAge(value: unknown): number | null {
 }
 
 /** Minimum plausible human fill time. Mirrors MIN_HUMAN_FILL_MS in FormGuard.tsx. */
-const MIN_HUMAN_FILL_MS = 3_000;
+const MIN_HUMAN_FILL_MS = 1_500;
 
 /**
  * True when a submission looks automated and should be silently discarded.

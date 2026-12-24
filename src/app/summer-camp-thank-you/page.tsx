@@ -47,7 +47,7 @@ export default function SummerCampThankYouPage() {
             Wynwood School of Music
           </h3>
           <p className="font-body text-wsm-gray text-sm leading-relaxed">
-            1260 NW 29th St. Unit 103
+            1260 NW 29th St. Suite 103
             <br />
             Wynwood, Miami, FL 33142
           </p>

@@ -99,7 +99,7 @@ export default function WgvPage() {
                 WYNWOOD SCHOOL OF MUSIC
               </p>
               <p className="font-body text-wsm-gray text-sm leading-relaxed mb-3">
-                1260 NW 29th St. Unit 103
+                1260 NW 29th St. Suite 103
                 <br />
                 Miami, FL 33142
               </p>

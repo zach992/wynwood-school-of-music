@@ -58,7 +58,12 @@ export default function TrialLessonForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (guard.isLikelyBot()) return;
+    const botReason = guard.botReason();
+    if (botReason === "honeypot") return; // stay silent so bots learn nothing
+    if (botReason === "too-fast") {
+      setSubmitError("Please try again in a moment.");
+      return;
+    }
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);
@@ -112,16 +117,21 @@ export default function TrialLessonForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Student Name */}
-      <div>
-        <p className={labelClass}>Student Name</p>
+      <fieldset className="min-w-0 border-0 p-0 m-0">
+        <legend className={labelClass}>Student Name</legend>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="trial-student-first-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               First Name {requiredBadge}
             </label>
             <input
+              id="trial-student-first-name"
               type="text"
               name="studentFirstName"
+              autoComplete="section-student given-name"
               required
               value={formData.studentFirstName}
               onChange={handleChange}
@@ -129,12 +139,17 @@ export default function TrialLessonForm() {
             />
           </div>
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="trial-student-last-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               Last Name {requiredBadge}
             </label>
             <input
+              id="trial-student-last-name"
               type="text"
               name="studentLastName"
+              autoComplete="section-student family-name"
               required
               value={formData.studentLastName}
               onChange={handleChange}
@@ -142,16 +157,18 @@ export default function TrialLessonForm() {
             />
           </div>
         </div>
-      </div>
+      </fieldset>
 
       {/* Date of Birth */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="trial-dob" className={labelClass}>
           Student Date of Birth {requiredBadge}
         </label>
         <input
+          id="trial-dob"
           type="date"
           name="dob"
+          autoComplete="bday"
           required
           value={formData.dob}
           onChange={handleChange}
@@ -161,8 +178,11 @@ export default function TrialLessonForm() {
 
       {/* Instrument */}
       <div>
-        <label className={labelClass}>Instrument {requiredBadge}</label>
+        <label htmlFor="trial-instrument" className={labelClass}>
+          Instrument {requiredBadge}
+        </label>
         <select
+          id="trial-instrument"
           name="instrument"
           required
           value={formData.instrument}
@@ -180,10 +200,11 @@ export default function TrialLessonForm() {
 
       {/* Experience */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="trial-experience" className={labelClass}>
           Experience Level {requiredBadge}
         </label>
         <select
+          id="trial-experience"
           name="experience"
           required
           value={formData.experience}
@@ -200,21 +221,26 @@ export default function TrialLessonForm() {
       </div>
 
       {/* Parent Name */}
-      <div>
-        <p className={labelClass}>
+      <fieldset className="min-w-0 border-0 p-0 m-0">
+        <legend className={labelClass}>
           Parent / Guardian Name
           <span className="block text-wsm-gray-dark text-xs font-normal mt-1">
             If Student is Under 18 Years of Age
           </span>
-        </p>
+        </legend>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="trial-parent-first-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               First Name {requiredBadge}
             </label>
             <input
+              id="trial-parent-first-name"
               type="text"
               name="parentFirstName"
+              autoComplete="section-parent given-name"
               required
               value={formData.parentFirstName}
               onChange={handleChange}
@@ -222,12 +248,17 @@ export default function TrialLessonForm() {
             />
           </div>
           <div>
-            <label className="block font-body text-wsm-gray text-xs mb-1">
+            <label
+              htmlFor="trial-parent-last-name"
+              className="block font-body text-wsm-gray text-xs mb-1"
+            >
               Last Name {requiredBadge}
             </label>
             <input
+              id="trial-parent-last-name"
               type="text"
               name="parentLastName"
+              autoComplete="section-parent family-name"
               required
               value={formData.parentLastName}
               onChange={handleChange}
@@ -235,16 +266,18 @@ export default function TrialLessonForm() {
             />
           </div>
         </div>
-      </div>
+      </fieldset>
 
       {/* Parent Email */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="trial-parent-email" className={labelClass}>
           Parent/Guardian Email {requiredBadge}
         </label>
         <input
+          id="trial-parent-email"
           type="email"
           name="parentEmail"
+          autoComplete="email"
           required
           value={formData.parentEmail}
           onChange={handleChange}
@@ -254,12 +287,14 @@ export default function TrialLessonForm() {
 
       {/* Parent Phone */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="trial-parent-phone" className={labelClass}>
           Parent/Guardian Phone {requiredBadge}
         </label>
         <input
+          id="trial-parent-phone"
           type="tel"
           name="parentPhone"
+          autoComplete="tel"
           required
           value={formData.parentPhone}
           onChange={handleChange}
@@ -269,10 +304,11 @@ export default function TrialLessonForm() {
 
       {/* How did you hear about us */}
       <div>
-        <label className={labelClass}>
+        <label htmlFor="trial-hear-about-us" className={labelClass}>
           How Did You Hear About Us? {requiredBadge}
         </label>
         <input
+          id="trial-hear-about-us"
           type="text"
           name="hearAboutUs"
           required
@@ -284,12 +320,15 @@ export default function TrialLessonForm() {
 
       {/* Anything else */}
       <div>
-        <label className={labelClass}>Anything Else?</label>
+        <label htmlFor="trial-notes" className={labelClass}>
+          Anything Else?
+        </label>
         <p className="font-body text-wsm-gray-dark text-xs mb-2">
           Let us know any additional information that can help us ensure the
           best trial experience for you!
         </p>
         <textarea
+          id="trial-notes"
           name="notes"
           rows={3}
           value={formData.notes}
