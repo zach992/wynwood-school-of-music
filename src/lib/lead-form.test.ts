@@ -184,7 +184,7 @@ test("buildLeadAirtableFields maps shared fields and omits empty optional/remove
   assert.equal(trialFields["Other Info"], "Evenings only");
 });
 
-test("isAdultLearnerLead respects explicit lessonFor and falls back for legacy payloads", () => {
+test("isAdultLearnerLead treats \"me\" as an adult and uses the legacy check for \"child\" and legacy payloads", () => {
   assert.equal(
     isAdultLearnerLead(
       {
@@ -207,9 +207,37 @@ test("isAdultLearnerLead respects explicit lessonFor and falls back for legacy p
         parentFirstName: "Sofia",
         parentLastName: "Gomez",
       },
-      18
+      10
     ),
     false
+  );
+  // "My child" is the default, so an adult who leaves it and enters their own
+  // name in both places is still treated as an adult learner.
+  assert.equal(
+    isAdultLearnerLead(
+      {
+        lessonFor: "child",
+        studentFirstName: "Maya",
+        studentLastName: "Rivera",
+        parentFirstName: "Maya",
+        parentLastName: "Rivera",
+      },
+      30
+    ),
+    true
+  );
+  assert.equal(
+    isAdultLearnerLead(
+      {
+        lessonFor: "child",
+        studentFirstName: "Maya",
+        studentLastName: "Rivera",
+        parentFirstName: "Maya",
+        parentLastName: "Rivera",
+      },
+      18
+    ),
+    true
   );
   assert.equal(
     isAdultLearnerLead(

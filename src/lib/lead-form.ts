@@ -238,8 +238,9 @@ export function buildLeadAirtableFields(
 
 /**
  * Determines whether a lead is an adult signing themselves up ("me") vs. a
- * parent/guardian signing up a child ("child"), with legacy fallback when
- * `lessonFor` is absent.
+ * parent/guardian signing up a child ("child"). "My child" is the form's
+ * default, so "child" (like an absent `lessonFor`) falls back to the legacy
+ * check: matching student and parent names, no parent name, or age 18+.
  */
 export function isAdultLearnerLead(
   p: {
@@ -252,7 +253,6 @@ export function isAdultLearnerLead(
   studentAge: number | null
 ): boolean {
   if (p.lessonFor === "me") return true;
-  if (p.lessonFor === "child") return false;
 
   const studentFirst = cleanString(p.studentFirstName);
   const studentLast = cleanString(p.studentLastName);

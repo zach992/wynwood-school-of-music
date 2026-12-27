@@ -58,7 +58,7 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
   const router = useRouter();
   const guard = useFormGuard();
 
-  const [lessonFor, setLessonFor] = useState<"" | LessonFor>("");
+  const [lessonFor, setLessonFor] = useState<LessonFor>("child");
   const [formData, setFormData] = useState({
     studentFirstName: "",
     studentLastName: "",
@@ -74,7 +74,6 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [lessonForError, setLessonForError] = useState(false);
   const [subjectsError, setSubjectsError] = useState(false);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [dobError, setDobError] = useState<string | null>(null);
@@ -97,7 +96,6 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
 
   function handleLessonForChange(value: LessonFor) {
     setLessonFor(value);
-    setLessonForError(false);
     setSubmitError(null);
   }
 
@@ -125,12 +123,6 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
     if (botReason === "honeypot") return; // stay silent so bots learn nothing
     if (botReason === "too-fast") {
       setSubmitError("Please try again in a moment.");
-      return;
-    }
-
-    if (!lessonFor) {
-      setLessonForError(true);
-      document.getElementById(`${prefix}-for-me`)?.focus();
       return;
     }
 
@@ -280,15 +272,8 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
             <span>My child</span>
           </label>
         </div>
-        {lessonForError && (
-          <p className="font-body text-red-300 text-sm mt-2" role="alert">
-            Please let us know whether the lessons are for you or your child.
-          </p>
-        )}
       </fieldset>
 
-      {lessonFor !== "" && (
-        <>
           {/* Student / Your Name */}
           <fieldset className="min-w-0 border-0 p-0">
             <legend className={labelClass}>
@@ -584,8 +569,6 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
               {submitting ? "Sending…" : config.submitLabel}
             </button>
           </div>
-        </>
-      )}
     </form>
   );
 }

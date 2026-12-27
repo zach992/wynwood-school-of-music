@@ -100,7 +100,7 @@ Logging a rejection server-side is fine and useful for tuning.
 - 🔵 **Meta Pixel** — `Lead` event, `content_name: "contact"` (client-side, on submit success). See "Meta Pixel" below.
 
 **Fields** (shared `LeadForm` component, `src/components/LeadForm.tsx`):
-1. Are the lessons for you or your child? — radio: `Me` / `My child` — required (nothing preselected; reveals the tailored fields below)
+1. Are the lessons for you or your child? — radio: `Me` / `My child` — required (defaults to `My child`, so the full form is visible on load; `Me` hides the parent name fields)
 2. Your Name / Child's Name (first + last) — required
 3. Your Date of Birth / Child's Date of Birth — required (ages 6+)
 4. Instrument(s) — dropdown with removable tags (17 instruments) — required (at least 1)
@@ -253,7 +253,7 @@ PostHog's `form_submitted` event, providing the non-PII join key for later
 lifecycle events and offline conversion reporting.
 
 **Fields** (shared `LeadForm` component, `src/components/LeadForm.tsx`):
-1. Are the lessons for you or your child? — radio: `Me` / `My child` — required (nothing preselected; reveals the tailored fields below)
+1. Are the lessons for you or your child? — radio: `Me` / `My child` — required (defaults to `My child`, so the full form is visible on load; `Me` hides the parent name fields)
 2. Your Name / Child's Name (first + last) — required
 3. Your Date of Birth / Child's Date of Birth — required (ages 6+)
 4. Instrument(s) — dropdown with removable tags (17 instruments) — required (at least 1)
