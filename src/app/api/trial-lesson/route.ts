@@ -2,12 +2,13 @@ import { NextRequest } from "next/server";
 import { airtableCreate } from "@/lib/airtable";
 import { sendFormNotification } from "@/lib/email";
 import { buildTrialEmail } from "@/lib/email-templates";
-import { acceptedResponse, calcAge, checkSpamGuard, discardedResponse, fmtBirthdayMMDD, joinNonEmpty } from "@/lib/form-utils";
+import { acceptedResponse, checkSpamGuard, discardedResponse, fmtBirthdayMMDD } from "@/lib/form-utils";
 import { mailchimpUpsertSubscriber } from "@/lib/mailchimp";
 import { phoneRejectedResponse, validatePhone } from "@/lib/phone";
 import { dobRejectedResponse, validateMinimumAge } from "@/lib/age";
 import { airtableAttributionFields } from "@/lib/lead-attribution";
 import { airtableLeadSourceFields, leadTableName } from "@/lib/lead-table";
+import { buildLeadAirtableFields, normalizeLeadPayload } from "@/lib/lead-form";
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -21,37 +22,37 @@ export async function POST(req: NextRequest) {
 
   const { website: _hp, _elapsedMs: _t, _attribution, ...p } = body;
 
+  const normalized = normalizeLeadPayload(p);
+  if (!normalized.ok) {
+    return new Response(
+      JSON.stringify({ error: normalized.error }),
+      { status: 400, headers: { "content-type": "application/json" } }
+    );
+  }
+
+  const lead = normalized.data;
+
   // Reject a missing or invalid phone before any Airtable, email, Mailchimp,
   // or Zapier side effect. Runs after the spam guard so bots still get the
   // silent discard.
-  const phoneCheck = validatePhone(p.parentPhone);
+  const phoneCheck = validatePhone(lead.parentPhone);
   if (!phoneCheck.ok) return phoneRejectedResponse(phoneCheck.message);
 
   // Ages 6 and up. Reject an under-6, invalid, future, missing, or blank date
   // of birth before any Airtable, email, Mailchimp, or Zapier side effect.
-  const ageCheck = validateMinimumAge(p.dob);
+  const ageCheck = validateMinimumAge(lead.dob);
   if (!ageCheck.ok) return dobRejectedResponse(ageCheck.message);
-  const studentName = joinNonEmpty(p.studentFirstName, p.studentLastName);
-  const parentName = joinNonEmpty(p.parentFirstName, p.parentLastName);
-  const leadId = crypto.randomUUID();
 
+  const submittedAt = new Date().toISOString();
+  const leadId = crypto.randomUUID();
   const tableName = leadTableName();
 
   try {
     await airtableCreate(tableName, {
-      Name: studentName || "(no name)",
-      Submitted: new Date().toISOString(),
-      "Student DOB": p.dob,
-      "Student Age": calcAge(p.dob),
-      "Lesson Type": "Private Lessons",
-      Instruments: typeof p.instrument === "string" && p.instrument ? [p.instrument] : undefined,
-      "Years Experience": p.experience,
-      "Parent Name": parentName,
-      "Parent Email": p.parentEmail,
-      "Parent Phone": p.parentPhone,
-      "How Heard": p.hearAboutUs,
-      "Other Info": p.notes,
-      "Lead Status": "New",
+      ...buildLeadAirtableFields(lead, {
+        submittedAt,
+        lessonType: "Private Lessons",
+      }),
       ...airtableLeadSourceFields("trial"),
       ...airtableAttributionFields(_attribution, leadId),
     });
@@ -63,27 +64,52 @@ export async function POST(req: NextRequest) {
     });
   }
 
+  const normalizedPayload: Record<string, unknown> = {
+    ...p,
+    lessonFor: lead.lessonFor,
+    studentFirstName: lead.studentFirstName,
+    studentLastName: lead.studentLastName,
+    studentFullName: lead.studentFullName,
+    studentAge: lead.studentAge,
+    dob: lead.dob,
+    subjects: lead.subjects,
+    subjectsList: lead.subjectsList,
+    // Keep `instrument` populated as a comma-separated string for existing
+    // Zapier / Basecamp mappings that read the original single-instrument key.
+    instrument: lead.subjectsList,
+    parentFirstName: lead.parentFirstName,
+    parentLastName: lead.parentLastName,
+    parentFullName: lead.parentFullName,
+    parentEmail: lead.parentEmail,
+    parentPhone: lead.parentPhone,
+    hearAboutUs: lead.hearAboutUs,
+    notes: lead.notes,
+  };
+
   if (process.env.RESEND_API_KEY) {
-    sendFormNotification(buildTrialEmail(p, calcAge(p.dob))).catch((err) =>
+    sendFormNotification(buildTrialEmail(normalizedPayload, lead.studentAge)).catch((err) =>
       console.error("[api/trial-lesson] Resend email failed:", err)
     );
   }
 
-  if (process.env.MAILCHIMP_API_KEY && typeof p.parentEmail === "string" && p.parentEmail) {
+  if (process.env.MAILCHIMP_API_KEY && lead.parentEmail) {
     const year = new Date().getFullYear();
-    const tags = ["Lead — Trial Lesson", `Website Lead ${year}`];
-    if (typeof p.instrument === "string" && p.instrument) tags.push(`Instrument — ${p.instrument}`);
+    const tags = [
+      "Lead — Trial Lesson",
+      `Website Lead ${year}`,
+      ...lead.subjects.map((s) => `Instrument — ${s}`),
+    ];
     mailchimpUpsertSubscriber({
-      email: p.parentEmail,
-      firstName: typeof p.parentFirstName === "string" ? p.parentFirstName : undefined,
-      lastName: typeof p.parentLastName === "string" ? p.parentLastName : undefined,
+      email: lead.parentEmail,
+      firstName: lead.parentFirstName || undefined,
+      lastName: lead.parentLastName || undefined,
       mergeFields: {
-        PHONE: typeof p.parentPhone === "string" ? p.parentPhone : "",
+        PHONE: lead.parentPhone,
         MMERGE6: "Trial Lesson",
-        MMERGE7: typeof p.instrument === "string" ? p.instrument : "",
-        MMERGE8: studentName,
-        MMERGE9: parentName,
-        BIRTHDAY: fmtBirthdayMMDD(p.dob),
+        MMERGE7: lead.subjectsList,
+        MMERGE8: lead.studentFullName,
+        MMERGE9: lead.parentFullName,
+        BIRTHDAY: fmtBirthdayMMDD(lead.dob),
       },
       tags,
     }).catch((err) => console.error("[api/trial-lesson] Mailchimp subscribe failed:", err));
@@ -94,7 +120,11 @@ export async function POST(req: NextRequest) {
     fetch(webhookUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...p, _form: "trial", _submittedAt: new Date().toISOString() }),
+      body: JSON.stringify({
+        ...normalizedPayload,
+        _form: "trial",
+        _submittedAt: submittedAt,
+      }),
     }).catch((err) => console.error("[api/trial-lesson] Zapier forward failed:", err));
   }
 

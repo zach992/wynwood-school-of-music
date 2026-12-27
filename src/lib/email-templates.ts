@@ -1,3 +1,4 @@
+import { isAdultLearnerLead } from "./lead-form";
 function esc(value: unknown): string {
   if (value === null || value === undefined) return "";
   const s = Array.isArray(value) ? value.join(", ") : String(value);
@@ -75,18 +76,21 @@ export function buildContactEmail(p: AnyPayload, studentAge: number | null) {
 
   const subject = `New WSM lead: ${studentName}${subjectsLabel ? ` — ${subjectsLabel}` : ""}`;
 
+  const studentRows = [
+    row("Name", esc(studentName)),
+    row("Date of Birth", esc(fmtDate(p.dob))),
+    row("Age", studentAge != null ? esc(String(studentAge)) : ""),
+    row("Instrument(s)", esc(subjects.join(", "))),
+  ];
+  if (p.experience) studentRows.push(row("Years of Experience", esc(p.experience)));
+  if (p.lessonType) studentRows.push(row("Lesson Type", esc(p.lessonType)));
+
   const body = quickReply(parentName, String(p.parentPhone || ""), String(p.parentEmail || "")) +
-    section("Student", [
-      row("Name", esc(studentName)),
-      row("Date of Birth", esc(fmtDate(p.dob))),
-      row("Age", studentAge != null ? esc(String(studentAge)) : ""),
-      row("Years of Experience", esc(p.experience)),
-      row("Lesson Type", esc(p.lessonType)),
-      row("Subjects", esc(subjects.join(", "))),
-    ]) +
+    section("Student", studentRows) +
     section("Other", [
       row("How did they hear?", esc(p.hearAboutUs)),
-    ]);
+    ]) +
+    (p.notes ? section("Additional Info", [row("Anything else?", esc(p.notes))]) : "");
 
   return {
     subject,
@@ -102,18 +106,9 @@ export function buildContactEmail(p: AnyPayload, studentAge: number | null) {
 // parent is signing up a child (detected by name match + age fallback).
 export function buildContactAutoReply(p: AnyPayload, studentAge: number | null) {
   const studentFirst = String(p.studentFirstName || "").trim();
-  const studentLast = String(p.studentLastName || "").trim();
   const parentFirst = String(p.parentFirstName || "").trim();
-  const parentLast = String(p.parentLastName || "").trim();
 
-  const nameMatches =
-    !!studentFirst &&
-    !!parentFirst &&
-    studentFirst.toLowerCase() === parentFirst.toLowerCase() &&
-    studentLast.toLowerCase() === parentLast.toLowerCase();
-  const noParentName = !parentFirst && !parentLast;
-  const isAdultLearner =
-    nameMatches || noParentName || (studentAge != null && studentAge >= 18);
+  const isAdultLearner = isAdultLearnerLead(p, studentAge);
 
   const greetName = isAdultLearner
     ? studentFirst || parentFirst || "there"
@@ -358,16 +353,26 @@ export function buildCampDepositParentEmail(p: CampDepositPayload) {
 export function buildTrialEmail(p: AnyPayload, studentAge: number | null) {
   const studentName = joinNonEmpty(p.studentFirstName, p.studentLastName) || "(no name)";
   const parentName = joinNonEmpty(p.parentFirstName, p.parentLastName);
-  const subject = `Trial lesson signup: ${studentName}${p.instrument ? ` — ${esc(p.instrument)}` : ""}`;
+  const instruments = Array.isArray(p.subjects) && p.subjects.length > 0
+    ? (p.subjects as unknown[]).map(String)
+    : typeof p.instrument === "string" && p.instrument
+      ? [p.instrument]
+      : [];
+  const instrumentsLabel = instruments.length
+    ? instruments.slice(0, 3).join(", ") + (instruments.length > 3 ? "…" : "")
+    : "";
+  const subject = `Trial lesson signup: ${studentName}${instrumentsLabel ? ` — ${instrumentsLabel}` : ""}`;
+
+  const studentRows = [
+    row("Name", esc(studentName)),
+    row("Date of Birth", esc(fmtDate(p.dob))),
+    row("Age", studentAge != null ? esc(String(studentAge)) : ""),
+    row("Instrument(s)", esc(instruments.join(", "))),
+  ];
+  if (p.experience) studentRows.push(row("Experience", esc(p.experience)));
 
   const body = quickReply(parentName, String(p.parentPhone || ""), String(p.parentEmail || "")) +
-    section("Student", [
-      row("Name", esc(studentName)),
-      row("Date of Birth", esc(fmtDate(p.dob))),
-      row("Age", studentAge != null ? esc(String(studentAge)) : ""),
-      row("Instrument", esc(p.instrument)),
-      row("Experience", esc(p.experience)),
-    ]) +
+    section("Student", studentRows) +
     section("Other", [
       row("How did they hear?", esc(p.hearAboutUs)),
     ]) +
