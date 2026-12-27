@@ -26,6 +26,7 @@ const instructors: Instructor[] = [
   { name: "Enrique Pulley", role: "Drums, Music Production, Piano, Guitar", imageSrc: "/images/team/enrique-pulley.webp", slug: "enrique-pulley" },
   { name: "Juan Jaimes", role: "Guitar, Bass, Music Theory", imageSrc: "/images/team/juan-jaimes.webp", slug: "juan-jaimes" },
   { name: "Mitchell Mattox", role: "Drums, Piano, Guitar, Bass", imageSrc: "/images/team/mitchell-mattox.webp", slug: "mitchell-mattox" },
+  { name: "Alberto Almarza", role: "Guitar", imageSrc: "/images/team/alberto-almarza.webp", slug: "alberto-almarza" },
 ];
 
 const bioSlugs = new Set(

@@ -171,4 +171,17 @@ export const teamBios: TeamBio[] = [
     philosophy: undefined,
     social: "@mattoxworld.wav",
   },
+  {
+    slug: "alberto-almarza",
+    name: "Alberto Almarza",
+    role: "Guitar",
+    portraitSrc: "/images/team/bios/alberto-almarza.webp",
+    bioParagraphs: [
+      "Alberto Almarza is a Venezuelan guitarist with almost a decade of professional playing experience. He started with a metal and hard rock background and has expanded to include jazz, R&B, and funk.",
+      "He played in several Young Musicians Unite bands, including the Miami Beach Rock Ensemble (2023–2024), Avalanche, and 4tune.",
+      "He is currently pursuing an Associate of Arts in Music Education at Miami Dade College and plans to pursue a bachelor's degree in music.",
+    ],
+    philosophy:
+      "I play what's in my heart always. My biggest goal as a teacher is to give my students the tools and knowledge to do the same.",
+  },
 ];
