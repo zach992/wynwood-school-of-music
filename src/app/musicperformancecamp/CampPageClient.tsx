@@ -14,6 +14,7 @@ import {
   type Session,
 } from "@/lib/camp-pricing";
 import { HoneypotField, useFormGuard } from "@/components/FormGuard";
+import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
 import { campFaqs } from "./faqs";
 
 const CAMP_INSTRUCTORS = [
@@ -80,6 +81,7 @@ export default function CampPageClient() {
   const [emailDone, setEmailDone] = useState(false);
   const [emailSubmitting, setEmailSubmitting] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [interestPhoneError, setInterestPhoneError] = useState<string | null>(null);
   const emailSubmittingRef = useRef(false);
   const [modalOpen, setModalOpen] = useState(false);
   const interestGuard = useFormGuard();
@@ -184,6 +186,7 @@ export default function CampPageClient() {
   const [parentPhone, setParentPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [checkoutPhoneError, setCheckoutPhoneError] = useState<string | null>(null);
   const [checkoutOpened, setCheckoutOpened] = useState(false);
 
   // Derive the camper's age from the birthday. Mirrors the server's calcAge:
@@ -221,10 +224,19 @@ export default function CampPageClient() {
     camperAgeFromDob !== null &&
     parentName.trim().length > 1 &&
     /.+@.+\..+/.test(parentEmail) &&
-    parentPhone.trim().length >= 7;
+    parentPhone.trim().length > 0;
 
   const handleCheckout = async () => {
     if (!formValid || submitting) return;
+    // Same phone rules as the other lead forms, checked before anything is
+    // sent to /api/checkout (which creates the Airtable row and Stripe session).
+    const phoneCheck = validatePhone(parentPhone);
+    if (!phoneCheck.ok) {
+      setCheckoutPhoneError(phoneCheck.message);
+      document.getElementById("camp-checkout-parent-phone")?.focus();
+      return;
+    }
+    setCheckoutPhoneError(null);
     setSubmitting(true);
     setFormError(null);
     setCheckoutOpened(false);
@@ -248,6 +260,11 @@ export default function CampPageClient() {
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
         if (checkoutTab && !checkoutTab.closed) checkoutTab.close();
+        if (res.status === 400 && (data as { field?: string }).field === "phone" && data.error) {
+          setCheckoutPhoneError(data.error);
+          setSubmitting(false);
+          return;
+        }
         setFormError(data.error || "Couldn't start checkout. Please try again.");
         setSubmitting(false);
         return;
@@ -285,6 +302,18 @@ export default function CampPageClient() {
       ...interestGuard.payload(),
     };
 
+    // Phone is marked required, but the browser's required check only blocks
+    // an empty box. Apply the shared phone rules before sending anything or
+    // reporting a lead.
+    const phoneCheck = validatePhone(payload.parentPhone);
+    if (!phoneCheck.ok) {
+      setInterestPhoneError(phoneCheck.message);
+      setEmailError(null);
+      document.getElementById("camp-interest-phone")?.focus();
+      return;
+    }
+    setInterestPhoneError(null);
+
     emailSubmittingRef.current = true;
     setEmailSubmitting(true);
     setEmailError(null);
@@ -295,7 +324,14 @@ export default function CampPageClient() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`Submission failed (${res.status})`);
+      if (!res.ok) {
+        const serverPhoneError = await phoneErrorFromResponse(res);
+        if (serverPhoneError) {
+          setInterestPhoneError(serverPhoneError);
+          return;
+        }
+        throw new Error(`Submission failed (${res.status})`);
+      }
 
       // Spam-guard discards intentionally return a quiet 200 without accepted=true.
       // Preserve that silence, but never show a success state for an unstored lead.
@@ -790,7 +826,22 @@ export default function CampPageClient() {
               >
                 <input type="text" name="parentName" placeholder="Parent's full name" autoComplete="name" required />
                 <input type="email" name="parentEmail" placeholder="Email" autoComplete="email" required />
-                <input type="tel" name="parentPhone" placeholder="Phone" autoComplete="tel" required />
+                <input
+                  id="camp-interest-phone"
+                  type="tel"
+                  name="parentPhone"
+                  placeholder="Phone"
+                  autoComplete="tel"
+                  required
+                  aria-invalid={interestPhoneError ? true : undefined}
+                  aria-describedby={interestPhoneError ? "camp-interest-phone-error" : undefined}
+                  onChange={() => setInterestPhoneError(null)}
+                />
+                {interestPhoneError && (
+                  <div id="camp-interest-phone-error" className="error" role="alert">
+                    {interestPhoneError}
+                  </div>
+                )}
                 <HoneypotField value={interestGuard.honeypot} onChange={interestGuard.setHoneypot} />
                 <button type="submit" disabled={emailSubmitting}>
                   {emailSubmitting ? "Sending…" : "Request info"}
@@ -968,14 +1019,29 @@ export default function CampPageClient() {
               />
             </div>
             <div className="modal-field">
-              <label>Parent Phone</label>
+              <label htmlFor="camp-checkout-parent-phone">Parent Phone</label>
               <input
+                id="camp-checkout-parent-phone"
                 type="tel"
                 placeholder="(305) ..."
                 value={parentPhone}
-                onChange={(e) => setParentPhone(e.target.value)}
+                onChange={(e) => {
+                  setParentPhone(e.target.value);
+                  setCheckoutPhoneError(null);
+                }}
                 disabled={submitting}
+                aria-invalid={checkoutPhoneError ? true : undefined}
+                aria-describedby={checkoutPhoneError ? "camp-checkout-parent-phone-error" : undefined}
               />
+              {checkoutPhoneError && (
+                <p
+                  id="camp-checkout-parent-phone-error"
+                  role="alert"
+                  style={{ color: "#fca5a5", fontSize: 13, marginTop: 4 }}
+                >
+                  {checkoutPhoneError}
+                </p>
+              )}
             </div>
           </div>
 

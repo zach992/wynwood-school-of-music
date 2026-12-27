@@ -3,6 +3,7 @@ import { airtableCreate } from "@/lib/airtable";
 import { sendFormNotification } from "@/lib/email";
 import { acceptedResponse, checkSpamGuard, discardedResponse } from "@/lib/form-utils";
 import { mailchimpUpsertSubscriber } from "@/lib/mailchimp";
+import { phoneRejectedResponse, validatePhone } from "@/lib/phone";
 
 /**
  * Lightweight "interest" form on the camp page — just 3 fields (name, email, phone).
@@ -23,6 +24,8 @@ export async function POST(req: NextRequest) {
   const parentEmail = typeof body.parentEmail === "string" ? body.parentEmail.trim() : "";
   const parentPhone = typeof body.parentPhone === "string" ? body.parentPhone.trim() : "";
   if (!parentEmail) return new Response(JSON.stringify({ error: "Email required" }), { status: 400 });
+  const phoneCheck = validatePhone(parentPhone);
+  if (!phoneCheck.ok) return phoneRejectedResponse(phoneCheck.message);
 
   const [firstName, ...lastParts] = parentName.split(/\s+/);
   const lastName = lastParts.join(" ");

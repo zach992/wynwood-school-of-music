@@ -11,6 +11,7 @@ import {
 import { mailchimpUpsertSubscriber } from "@/lib/mailchimp";
 import { airtableAttributionFields } from "@/lib/lead-attribution";
 import { airtableLeadSourceFields, leadTableName } from "@/lib/lead-table";
+import { phoneRejectedResponse, validatePhone } from "@/lib/phone";
 
 function esc(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -116,6 +117,8 @@ export async function POST(req: NextRequest) {
       { status: 400, headers: { "content-type": "application/json" } }
     );
   }
+  const phoneCheck = validatePhone(payload.parentPhone);
+  if (!phoneCheck.ok) return phoneRejectedResponse(phoneCheck.message);
   const { emailSubject, emailBody } = buildEmail(payload);
   const studentAge = calcAge(payload.dob);
   const subjectsArr = Array.isArray(payload.subjects)
