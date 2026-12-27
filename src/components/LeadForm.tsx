@@ -242,7 +242,7 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* First question: Me or My child */}
-      <fieldset className="min-w-0 border-0 p-0 m-0">
+      <fieldset className="min-w-0 border-0 p-0">
         <legend className={labelClass}>
           Are the lessons for you or your child? {requiredBadge}
         </legend>
@@ -290,7 +290,7 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
       {lessonFor !== "" && (
         <>
           {/* Student / Your Name */}
-          <fieldset className="min-w-0 border-0 p-0 m-0">
+          <fieldset className="min-w-0 border-0 p-0">
             <legend className={labelClass}>
               {isMe ? "Your Name" : "Child\u2019s Name"}
             </legend>
@@ -438,7 +438,7 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
 
           {/* Parent / Guardian Name (only for My child) */}
           {!isMe && (
-            <fieldset className="min-w-0 border-0 p-0 m-0">
+            <fieldset className="min-w-0 border-0 p-0">
               <legend className={labelClass}>Parent / Guardian Name</legend>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                 <div>
