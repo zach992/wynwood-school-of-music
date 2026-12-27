@@ -540,7 +540,9 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
               Anything Else? {optionalBadge}
             </label>
             <p className="font-body text-wsm-gray-dark text-xs mb-2">
-              {config.notesHint}
+              {isMe
+                ? config.notesHint
+                : config.notesHint.replace(/for you!$/, "for your child!")}
             </p>
             <textarea
               id={`${prefix}-notes`}
