@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
 import { reportLead } from "@/lib/meta-pixel";
 import { HoneypotField, useFormGuard } from "./FormGuard";
+import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
 
 const instruments = ["Voice", "Guitar", "Keyboard", "Bass", "Drums"];
 
@@ -45,9 +46,11 @@ export default function CampSignupForm() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
+    if (name === "parentPhone") setPhoneError(null);
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -68,6 +71,16 @@ export default function CampSignupForm() {
       setSubmitError("Please try again in a moment.");
       return;
     }
+    // Phone is labeled (required), but the browser's required check only
+    // blocks an empty box. Apply the shared phone rules before sending
+    // anything or reporting a conversion.
+    const phoneCheck = validatePhone(formData.parentPhone);
+    if (!phoneCheck.ok) {
+      setPhoneError(phoneCheck.message);
+      document.getElementById("camp-signup-parent-phone")?.focus();
+      return;
+    }
+    setPhoneError(null);
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);
@@ -77,7 +90,15 @@ export default function CampSignupForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...formData, ...guard.payload() }),
       });
-      if (!res.ok) throw new Error(`Submission failed (${res.status})`);
+      if (!res.ok) {
+        const serverPhoneError = await phoneErrorFromResponse(res);
+        if (serverPhoneError) {
+          setPhoneError(serverPhoneError);
+          setSubmitting(false);
+          return;
+        }
+        throw new Error(`Submission failed (${res.status})`);
+      }
       // A 200 alone does not mean the lead was stored: the API returns a bare
       // 200 when the spam guard discards a submission, deliberately telling a
       // bot nothing. Only the explicit accepted flag means a real lead landed,
@@ -307,13 +328,25 @@ export default function CampSignupForm() {
           Parent / Guardian Phone Number {requiredBadge}
         </label>
         <input
+          id="camp-signup-parent-phone"
           type="tel"
           name="parentPhone"
           required
           value={formData.parentPhone}
           onChange={handleChange}
+          aria-invalid={phoneError ? true : undefined}
+          aria-describedby={phoneError ? "camp-signup-parent-phone-error" : undefined}
           className={`${inputClass} mt-2`}
         />
+        {phoneError && (
+          <p
+            id="camp-signup-parent-phone-error"
+            className="font-body text-red-300 text-sm mt-2"
+            role="alert"
+          >
+            {phoneError}
+          </p>
+        )}
       </div>
 
       {/* Parent Email */}

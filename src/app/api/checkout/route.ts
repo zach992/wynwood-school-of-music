@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { airtableCreate } from "@/lib/airtable";
 import { computeCart, SESSIONS } from "@/lib/camp-pricing";
 import { calcAge, isRealISODate } from "@/lib/form-utils";
+import { validatePhone } from "@/lib/phone";
 
 export const runtime = "nodejs";
 
@@ -43,6 +44,15 @@ export async function POST(req: NextRequest) {
   }
   if (!isValidBody(body)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+  // Same phone rules as the other lead forms. Checked before the Airtable
+  // "Cart Started" write and before any Stripe session is created.
+  const phoneCheck = validatePhone(body.parentPhone);
+  if (!phoneCheck.ok) {
+    return NextResponse.json(
+      { error: phoneCheck.message, field: "phone" },
+      { status: 400 }
+    );
   }
 
   const validCodes = new Set(SESSIONS.map((s) => s.code));

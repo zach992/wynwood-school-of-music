@@ -10,6 +10,7 @@ import {
   posthogAttributionProperties,
 } from "@/lib/lead-attribution";
 import { HoneypotField, useFormGuard } from "./FormGuard";
+import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
 
 const subjects = [
   "Acoustic Guitar",
@@ -49,11 +50,13 @@ export default function ContactForm() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [subjectsError, setSubjectsError] = useState(false);
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement>
   ) {
     const { name, value } = e.target;
+    if (name === "parentPhone") setPhoneError(null);
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -81,6 +84,16 @@ export default function ContactForm() {
       document.getElementById("contact-subject-0")?.focus();
       return;
     }
+    // Phone is labeled (required), but the browser's required check only
+    // blocks an empty box. Apply the shared phone rules before sending
+    // anything or reporting a conversion.
+    const phoneCheck = validatePhone(formData.parentPhone);
+    if (!phoneCheck.ok) {
+      setPhoneError(phoneCheck.message);
+      document.getElementById("contact-parent-phone")?.focus();
+      return;
+    }
+    setPhoneError(null);
     if (submitting) return;
 
     setSubmitting(true);
@@ -94,6 +107,12 @@ export default function ContactForm() {
         body: JSON.stringify({ ...formData, ...guard.payload(), _attribution: attribution }),
       });
       if (!res.ok) {
+        const serverPhoneError = await phoneErrorFromResponse(res);
+        if (serverPhoneError) {
+          setPhoneError(serverPhoneError);
+          setSubmitting(false);
+          return;
+        }
         throw new Error(`Submission failed (${res.status})`);
       }
       // A 200 alone does not mean the lead was stored: the API returns a bare
@@ -351,8 +370,19 @@ export default function ContactForm() {
           required
           value={formData.parentPhone}
           onChange={handleChange}
+          aria-invalid={phoneError ? true : undefined}
+          aria-describedby={phoneError ? "contact-parent-phone-error" : undefined}
           className={`${inputClass} mt-2`}
         />
+        {phoneError && (
+          <p
+            id="contact-parent-phone-error"
+            className="font-body text-red-300 text-sm mt-2"
+            role="alert"
+          >
+            {phoneError}
+          </p>
+        )}
       </div>
 
       {/* Parent Email */}

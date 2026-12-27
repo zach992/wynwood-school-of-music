@@ -4,6 +4,7 @@ import { useState } from "react";
 import posthog from "posthog-js";
 import { reportLead } from "@/lib/meta-pixel";
 import { HoneypotField, useFormGuard } from "./FormGuard";
+import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
 
 const instruments = ["Guitar", "Bass", "Ukulele"];
 
@@ -28,11 +29,13 @@ export default function WgvForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
     const { name, value } = e.target;
+    if (name === "phone") setPhoneError(null);
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -53,6 +56,16 @@ export default function WgvForm() {
       setSubmitError("Please try again in a moment.");
       return;
     }
+    // Phone is labeled (required), but the browser's required check only
+    // blocks an empty box. Apply the shared phone rules before sending
+    // anything or reporting a conversion.
+    const phoneCheck = validatePhone(formData.phone);
+    if (!phoneCheck.ok) {
+      setPhoneError(phoneCheck.message);
+      document.getElementById("wgv-phone")?.focus();
+      return;
+    }
+    setPhoneError(null);
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);
@@ -62,7 +75,15 @@ export default function WgvForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...formData, ...guard.payload() }),
       });
-      if (!res.ok) throw new Error(`Submission failed (${res.status})`);
+      if (!res.ok) {
+        const serverPhoneError = await phoneErrorFromResponse(res);
+        if (serverPhoneError) {
+          setPhoneError(serverPhoneError);
+          setSubmitting(false);
+          return;
+        }
+        throw new Error(`Submission failed (${res.status})`);
+      }
       // A 200 alone does not mean the lead was stored: the API returns a bare
       // 200 when the spam guard discards a submission, deliberately telling a
       // bot nothing. Only the explicit accepted flag means a real lead landed,
@@ -151,13 +172,25 @@ export default function WgvForm() {
           Phone Number {requiredBadge}
         </label>
         <input
+          id="wgv-phone"
           type="tel"
           name="phone"
           required
           value={formData.phone}
           onChange={handleChange}
+          aria-invalid={phoneError ? true : undefined}
+          aria-describedby={phoneError ? "wgv-phone-error" : undefined}
           className={`${inputClass} mt-2`}
         />
+        {phoneError && (
+          <p
+            id="wgv-phone-error"
+            className="font-body text-red-300 text-sm mt-2"
+            role="alert"
+          >
+            {phoneError}
+          </p>
+        )}
       </div>
 
       {/* Email */}

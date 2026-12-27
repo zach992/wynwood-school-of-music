@@ -4,6 +4,7 @@ import { sendFormNotification } from "@/lib/email";
 import { buildTrialEmail } from "@/lib/email-templates";
 import { acceptedResponse, calcAge, checkSpamGuard, discardedResponse, fmtBirthdayMMDD, joinNonEmpty } from "@/lib/form-utils";
 import { mailchimpUpsertSubscriber } from "@/lib/mailchimp";
+import { phoneRejectedResponse, validatePhone } from "@/lib/phone";
 import { airtableAttributionFields } from "@/lib/lead-attribution";
 import { airtableLeadSourceFields, leadTableName } from "@/lib/lead-table";
 
@@ -18,6 +19,12 @@ export async function POST(req: NextRequest) {
   if (checkSpamGuard(body)) return discardedResponse();
 
   const { website: _hp, _elapsedMs: _t, _attribution, ...p } = body;
+
+  // Reject a missing or invalid phone before any Airtable, email, Mailchimp,
+  // or Zapier side effect. Runs after the spam guard so bots still get the
+  // silent discard.
+  const phoneCheck = validatePhone(p.parentPhone);
+  if (!phoneCheck.ok) return phoneRejectedResponse(phoneCheck.message);
   const studentName = joinNonEmpty(p.studentFirstName, p.studentLastName);
   const parentName = joinNonEmpty(p.parentFirstName, p.parentLastName);
   const leadId = crypto.randomUUID();
