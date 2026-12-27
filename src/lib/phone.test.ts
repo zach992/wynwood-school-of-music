@@ -86,3 +86,30 @@ test("uses the approved messages", () => {
   assert.equal(PHONE_TOO_SHORT_MESSAGE, "Please enter a phone number with at least 10 digits so we can reach you.");
   assert.equal(PHONE_INVALID_MESSAGE, "Please enter a valid phone number so we can reach you.");
 });
+
+test("ignores invisible format characters copied with a phone number", () => {
+  ok("\u202A305-359-5515\u202C"); // LTR embedding ... pop directional formatting
+  ok("\u200E(305) 359-5515\u200F");
+  ok("\u2066+1 305 359 5515\u2069");
+  ok("305\u200B-359\u200C-5515\u200D");
+  ok("\uFEFF3053595515");
+  ok("\u202B\u202D\u202E3053595515\u2067\u2068");
+  // Invisible characters don't make a bad number good.
+  tooShort("\u202An/a\u202C");
+  tooShort("\u200B\u200E\uFEFF");
+  invalid("\u202A1234567890\u202C");
+  invalid("\u200E1111111111");
+});
+
+test("treats Unicode dashes and the minus sign as dashes", () => {
+  for (const d of ["\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015", "\u2212"]) {
+    ok(`305${d}359${d}5515`);
+    ok(`\u202A305${d}359${d}5515\u202C`);
+  }
+  invalid("305\u2013123\u20134567"); // exchange starts with 1
+});
+
+test("still rejects other invisible or look-alike characters", () => {
+  tooShort("305\u2016359\u20165515"); // U+2016 is not a dash in the allowed range
+  tooShort("305\u2060 359 5515"); // word joiner is not in scope
+});

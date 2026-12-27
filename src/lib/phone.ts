@@ -25,6 +25,13 @@ export type PhoneValidation = { ok: true } | { ok: false; message: string };
 
 const ALLOWED_CHARS = /^\+?[\d\s().-]+$/;
 
+// Invisible format characters that often ride along when a number is copied
+// from iPhone/Mac contacts or pasted from right-to-left text: zero-width
+// space/joiners, LTR/RTL marks, bidi embeddings/overrides, bidi isolates, BOM.
+const INVISIBLE_FORMAT_CHARS = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+// Unicode dashes and minus sign, treated the same as a regular hyphen.
+const UNICODE_DASHES = /[\u2010-\u2015\u2212]/g;
+
 function nanpOk(tenDigits: string): boolean {
   const area = tenDigits[0];
   const exchange = tenDigits[3];
@@ -36,7 +43,10 @@ export function validatePhone(value: unknown): PhoneValidation {
   const invalid: PhoneValidation = { ok: false, message: PHONE_INVALID_MESSAGE };
 
   if (typeof value !== "string") return tooShort;
-  const raw = value.trim();
+  const raw = value
+    .replace(INVISIBLE_FORMAT_CHARS, "")
+    .replace(UNICODE_DASHES, "-")
+    .trim();
   if (!raw || !ALLOWED_CHARS.test(raw)) return tooShort;
 
   const digits = raw.replace(/\D/g, "");
