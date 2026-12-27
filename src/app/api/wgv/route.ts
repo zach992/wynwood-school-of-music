@@ -5,6 +5,7 @@ import { buildWgvEmail } from "@/lib/email-templates";
 import { acceptedResponse, asArray, calcAge, checkSpamGuard, discardedResponse, fmtBirthdayMMDD, joinNonEmpty } from "@/lib/form-utils";
 import { mailchimpUpsertSubscriber } from "@/lib/mailchimp";
 import { phoneRejectedResponse, validatePhone } from "@/lib/phone";
+import { dobRejectedResponse, validateMinimumAge } from "@/lib/age";
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -23,6 +24,11 @@ export async function POST(req: NextRequest) {
   // silent discard.
   const phoneCheck = validatePhone(p.phone);
   if (!phoneCheck.ok) return phoneRejectedResponse(phoneCheck.message);
+
+  // Ages 6 and up. Reject an under-6, invalid, future, missing, or blank date
+  // of birth before any Airtable, email, Mailchimp, or Zapier side effect.
+  const ageCheck = validateMinimumAge(p.dob);
+  if (!ageCheck.ok) return dobRejectedResponse(ageCheck.message);
   const studentName = joinNonEmpty(p.firstName, p.lastName);
   const instruments = asArray(p.instruments);
 

@@ -6,6 +6,7 @@ import posthog from "posthog-js";
 import { reportLead } from "@/lib/meta-pixel";
 import { HoneypotField, useFormGuard } from "./FormGuard";
 import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
+import { dobErrorFromResponse, validateCampMinimumAge as validateMinimumAge } from "@/lib/age";
 
 const instruments = ["Voice", "Guitar", "Keyboard", "Bass", "Drums"];
 
@@ -47,10 +48,12 @@ export default function CampSignupForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [dobError, setDobError] = useState<string | null>(null);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = e.target;
     if (name === "parentPhone") setPhoneError(null);
+    if (name === "dob") setDobError(null);
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -81,6 +84,15 @@ export default function CampSignupForm() {
       return;
     }
     setPhoneError(null);
+    // Camp is for ages 6 and up. Check the camper's birthday before
+    // sending anything or reporting a conversion.
+    const ageCheck = validateMinimumAge(formData.dob);
+    if (!ageCheck.ok) {
+      setDobError(ageCheck.message);
+      document.getElementById("camp-signup-dob")?.focus();
+      return;
+    }
+    setDobError(null);
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);
@@ -94,6 +106,13 @@ export default function CampSignupForm() {
         const serverPhoneError = await phoneErrorFromResponse(res);
         if (serverPhoneError) {
           setPhoneError(serverPhoneError);
+          setSubmitting(false);
+          return;
+        }
+        const serverDobError = await dobErrorFromResponse(res);
+        if (serverDobError) {
+          setDobError(serverDobError);
+          document.getElementById("camp-signup-dob")?.focus();
           setSubmitting(false);
           return;
         }
@@ -174,13 +193,25 @@ export default function CampSignupForm() {
           Student Date of Birth {requiredBadge}
         </label>
         <input
+          id="camp-signup-dob"
           type="date"
           name="dob"
           required
           value={formData.dob}
           onChange={handleChange}
           className={`${inputClass} max-w-[200px] mt-2`}
+          aria-invalid={dobError ? true : undefined}
+          aria-describedby={dobError ? "camp-signup-dob-error" : undefined}
         />
+        {dobError && (
+          <p
+            id="camp-signup-dob-error"
+            className="font-body text-red-300 text-sm mt-2"
+            role="alert"
+          >
+            {dobError}
+          </p>
+        )}
       </div>
 
       {/* Instrument */}

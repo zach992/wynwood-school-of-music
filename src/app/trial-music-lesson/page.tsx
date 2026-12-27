@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "What ages do you teach?",
-    a: "We work with kids (age 6+), teens, and adults of all experience levels. It’s never too early — or too late — to start playing music.",
+    a: "We work with kids (age 6+), teens, and adults of all experience levels. It’s never too late to start playing music.",
   },
   {
     q: "Are your instructors background checked?",

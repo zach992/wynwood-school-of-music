@@ -155,11 +155,8 @@ export default function ProgramsAndPricingPage() {
                 Private Lessons
               </h3>
 
-              <p className="font-body text-white font-bold text-lg mb-1">
-                Ages 6+*
-              </p>
-              <p className="font-body text-wsm-gray italic text-sm mb-6">
-                *&lt;6 years old at teacher&apos;s discretion
+              <p className="font-body text-white font-bold text-lg mb-6">
+                Ages 6+
               </p>
 
               <div className="font-body text-wsm-gray text-base space-y-1 mb-6">

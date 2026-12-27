@@ -7,7 +7,7 @@ import ParallaxImage from "@/components/ParallaxImage";
 export const metadata: Metadata = {
   title: "Wynwood School of Music | Music Lessons in Miami",
   description:
-    "Music lessons and band programs in the heart of Miami's Wynwood Art District. Private lessons, band programs, and summer camp for ages 6 and up.",
+    "Music lessons and band programs in the heart of Miami's Wynwood Art District. Private lessons and summer camp for ages 6 and up, and band programs for ages 8 and up.",
   alternates: { canonical: "/" },
 };
 
