@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | Wynwood School of Music",
   },
   description:
-    "Music lessons and band programs in the heart of Miami's art district. Private lessons, band programs, and summer camp for ages 6 and up.",
+    "Music lessons and band programs in the heart of Miami's art district. Private lessons and summer camp for ages 6 and up, and band programs for ages 8 and up.",
   openGraph: {
     title: "Wynwood School of Music",
     description:

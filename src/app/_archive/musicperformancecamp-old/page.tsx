@@ -4,7 +4,7 @@ import Button from "@/components/Button";
 export const metadata = {
   title: "Music Performance Camp",
   description:
-    "Join our annual Music Performance Camp for ages 8-14. A fully immersive experience where students step into the life of a performing musician.",
+    "Join our annual Music Performance Camp for ages 6 and up. A fully immersive experience where students step into the life of a performing musician.",
 };
 
 const scheduleItems = [
@@ -92,7 +92,7 @@ export default function MusicPerformanceCampPage() {
               <div className="mb-6">
                 <p className="font-body text-white font-bold text-lg">MUSIC PERFORMANCE CAMP</p>
                 <p className="font-body text-white font-bold text-lg">9:00 AM - 3:30 PM</p>
-                <p className="font-body text-white font-bold text-lg">AGES 8-14</p>
+                <p className="font-body text-white font-bold text-lg">AGES 6+</p>
                 <p className="font-body text-white font-bold text-lg">$425 PER WEEK</p>
               </div>
 

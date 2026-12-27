@@ -5,6 +5,7 @@ import { buildTrialEmail } from "@/lib/email-templates";
 import { acceptedResponse, calcAge, checkSpamGuard, discardedResponse, fmtBirthdayMMDD, joinNonEmpty } from "@/lib/form-utils";
 import { mailchimpUpsertSubscriber } from "@/lib/mailchimp";
 import { phoneRejectedResponse, validatePhone } from "@/lib/phone";
+import { dobRejectedResponse, validateMinimumAge } from "@/lib/age";
 import { airtableAttributionFields } from "@/lib/lead-attribution";
 import { airtableLeadSourceFields, leadTableName } from "@/lib/lead-table";
 
@@ -25,6 +26,11 @@ export async function POST(req: NextRequest) {
   // silent discard.
   const phoneCheck = validatePhone(p.parentPhone);
   if (!phoneCheck.ok) return phoneRejectedResponse(phoneCheck.message);
+
+  // Ages 6 and up. Reject an under-6, invalid, future, missing, or blank date
+  // of birth before any Airtable, email, Mailchimp, or Zapier side effect.
+  const ageCheck = validateMinimumAge(p.dob);
+  if (!ageCheck.ok) return dobRejectedResponse(ageCheck.message);
   const studentName = joinNonEmpty(p.studentFirstName, p.studentLastName);
   const parentName = joinNonEmpty(p.parentFirstName, p.parentLastName);
   const leadId = crypto.randomUUID();

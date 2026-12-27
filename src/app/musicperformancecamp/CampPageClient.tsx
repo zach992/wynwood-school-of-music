@@ -15,6 +15,7 @@ import {
 } from "@/lib/camp-pricing";
 import { HoneypotField, useFormGuard } from "@/components/FormGuard";
 import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
+import { validateCampMinimumAge } from "@/lib/age";
 import { campFaqs } from "./faqs";
 
 const CAMP_INSTRUCTORS = [
@@ -191,7 +192,7 @@ export default function CampPageClient() {
 
   // Derive the camper's age from the birthday. Mirrors the server's calcAge:
   // null means an impossible date (unparseable, future, or implausibly old).
-  // Used both for the soft under-6 note and to gate checkout against junk dates.
+  // Used to gate checkout against junk dates (impossible, future, or implausible).
   const camperAgeFromDob = (() => {
     const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(camperDob);
     if (!parts) return null;
@@ -212,15 +213,22 @@ export default function CampPageClient() {
     if (m < 0 || (m === 0 && now.getUTCDate() < d.getUTCDate())) age--;
     return age >= 0 && age <= 120 ? age : null;
   })();
-  const ageOutOfRange =
-    camperAgeFromDob != null && camperAgeFromDob < 6;
+  // Camp is for ages 6 and up. An under-6 birthday shows an error under the
+  // birthday field, and handleCheckout refuses to start checkout.
+  const camperAgeCheck = validateCampMinimumAge(camperDob);
+  const [checkoutDobError, setCheckoutDobError] = useState<string | null>(null);
+  const dobError =
+    checkoutDobError ??
+    (!camperAgeCheck.ok && camperAgeCheck.reason === "under-minimum"
+      ? camperAgeCheck.message
+      : null);
 
   const formValid =
     picks.length > 0 &&
     camperName.trim().length > 1 &&
     // Require a real birthday (not just non-empty) so an impossible date typed
-    // past the input's min/max can't launch checkout. Under-6 ages still
-    // pass — they only trigger the soft note above.
+    // past the input's min/max can't launch checkout. Under-6 ages are
+    // blocked in handleCheckout, which shows the error under the field.
     camperAgeFromDob !== null &&
     parentName.trim().length > 1 &&
     /.+@.+\..+/.test(parentEmail) &&
@@ -228,6 +236,13 @@ export default function CampPageClient() {
 
   const handleCheckout = async () => {
     if (!formValid || submitting) return;
+    // Block before opening the checkout tab or calling /api/checkout.
+    if (!camperAgeCheck.ok) {
+      setCheckoutDobError(camperAgeCheck.message);
+      document.getElementById("camp-checkout-dob")?.focus();
+      return;
+    }
+    setCheckoutDobError(null);
     // Same phone rules as the other lead forms, checked before anything is
     // sent to /api/checkout (which creates the Airtable row and Stripe session).
     const phoneCheck = validatePhone(parentPhone);
@@ -262,6 +277,19 @@ export default function CampPageClient() {
         if (checkoutTab && !checkoutTab.closed) checkoutTab.close();
         if (res.status === 400 && (data as { field?: string }).field === "phone" && data.error) {
           setCheckoutPhoneError(data.error);
+          setSubmitting(false);
+          return;
+        }
+        // The response body was already read above, so read the field from
+        // `data` instead of cloning the response again.
+        const errData = data as { field?: string };
+        const serverDobError =
+          res.status === 400 && errData.field === "dob" && data.error
+            ? data.error
+            : null;
+        if (serverDobError) {
+          setCheckoutDobError(serverDobError);
+          document.getElementById("camp-checkout-dob")?.focus();
           setSubmitting(false);
           return;
         }
@@ -962,18 +990,28 @@ export default function CampPageClient() {
               />
             </div>
             <div className="modal-field">
-              <label>Camper&rsquo;s Birthday</label>
+              <label htmlFor="camp-checkout-dob">Camper&rsquo;s Birthday</label>
               <input
+                id="camp-checkout-dob"
                 type="date"
                 max={new Date().toISOString().slice(0, 10)}
                 min="2000-01-01"
                 value={camperDob}
-                onChange={(e) => setCamperDob(e.target.value)}
+                onChange={(e) => {
+                  setCamperDob(e.target.value);
+                  setCheckoutDobError(null);
+                }}
                 disabled={submitting}
+                aria-invalid={dobError ? true : undefined}
+                aria-describedby={dobError ? "camp-checkout-dob-error" : undefined}
               />
-              {ageOutOfRange && (
-                <p className="modal-hint">
-                  Camp is for ages 6 and up &mdash; you can still reserve a spot.
+              {dobError && (
+                <p
+                  id="camp-checkout-dob-error"
+                  role="alert"
+                  style={{ color: "#fca5a5", fontSize: 13, marginTop: 4 }}
+                >
+                  {dobError}
                 </p>
               )}
             </div>

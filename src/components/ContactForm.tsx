@@ -11,6 +11,7 @@ import {
 } from "@/lib/lead-attribution";
 import { HoneypotField, useFormGuard } from "./FormGuard";
 import { phoneErrorFromResponse, validatePhone } from "@/lib/phone";
+import { dobErrorFromResponse, validateMinimumAge } from "@/lib/age";
 
 const subjects = [
   "Acoustic Guitar",
@@ -51,12 +52,14 @@ export default function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [dobError, setDobError] = useState<string | null>(null);
   const [subjectsError, setSubjectsError] = useState(false);
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement>
   ) {
     const { name, value } = e.target;
     if (name === "parentPhone") setPhoneError(null);
+    if (name === "dob") setDobError(null);
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
@@ -94,6 +97,15 @@ export default function ContactForm() {
       return;
     }
     setPhoneError(null);
+    // Lessons are for students ages 6 and up. Check the date of birth before
+    // sending anything or reporting a conversion.
+    const ageCheck = validateMinimumAge(formData.dob);
+    if (!ageCheck.ok) {
+      setDobError(ageCheck.message);
+      document.getElementById("contact-dob")?.focus();
+      return;
+    }
+    setDobError(null);
     if (submitting) return;
 
     setSubmitting(true);
@@ -110,6 +122,13 @@ export default function ContactForm() {
         const serverPhoneError = await phoneErrorFromResponse(res);
         if (serverPhoneError) {
           setPhoneError(serverPhoneError);
+          setSubmitting(false);
+          return;
+        }
+        const serverDobError = await dobErrorFromResponse(res);
+        if (serverDobError) {
+          setDobError(serverDobError);
+          document.getElementById("contact-dob")?.focus();
           setSubmitting(false);
           return;
         }
@@ -203,9 +222,7 @@ export default function ContactForm() {
           Student&apos;s Date of Birth {requiredBadge}
         </label>
         <p className="font-body text-wsm-gray-dark text-xs mb-2">
-          Students under 6 years of age at the discretion of our teachers.
-          <br />
-          No students under 4 years of age.
+          Students must be 6 or older.
         </p>
         <input
           id="contact-dob"
@@ -215,8 +232,19 @@ export default function ContactForm() {
           required
           value={formData.dob}
           onChange={handleChange}
+          aria-invalid={dobError ? true : undefined}
+          aria-describedby={dobError ? "contact-dob-error" : undefined}
           className={`${inputClass} max-w-[200px]`}
         />
+        {dobError && (
+          <p
+            id="contact-dob-error"
+            className="font-body text-red-300 text-sm mt-2"
+            role="alert"
+          >
+            {dobError}
+          </p>
+        )}
       </div>
 
       {/* Lesson Type */}

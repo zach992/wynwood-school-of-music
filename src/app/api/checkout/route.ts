@@ -4,6 +4,7 @@ import { airtableCreate } from "@/lib/airtable";
 import { computeCart, SESSIONS } from "@/lib/camp-pricing";
 import { calcAge, isRealISODate } from "@/lib/form-utils";
 import { validatePhone } from "@/lib/phone";
+import { validateCampMinimumAge } from "@/lib/age";
 
 export const runtime = "nodejs";
 
@@ -71,14 +72,24 @@ export async function POST(req: NextRequest) {
   // unparseable dates, future dates, and implausible ages (>120), so a null here
   // means the birthday is impossible — reject before creating any Stripe/Airtable
   // row. (The client's min/max are UI-only and not enforced on the onClick path.)
-  // Note: this rejects only *impossible* dates, not under-6 ages — those are
-  // intentionally allowed with a soft warning. isRealISODate also rejects
+  // This rejects only *impossible* dates; under-6 ages are rejected just
+  // below. isRealISODate also rejects
   // calendar-impossible dates that new Date() would silently normalize (e.g.
   // "2015-02-31" → Mar 3), which calcAge alone would accept.
   const camperAge = calcAge(body.camperDob); // number | null
   if (!isRealISODate(body.camperDob) || camperAge === null) {
     return NextResponse.json(
       { error: "Please enter a valid birthday." },
+      { status: 400 }
+    );
+  }
+
+  // Camp is for ages 6 and up. Reject an under-6 camper before the Airtable
+  // "Cart Started" write and before any Stripe session is created.
+  const ageCheck = validateCampMinimumAge(body.camperDob);
+  if (!ageCheck.ok) {
+    return NextResponse.json(
+      { error: ageCheck.message, field: "dob" },
       { status: 400 }
     );
   }
