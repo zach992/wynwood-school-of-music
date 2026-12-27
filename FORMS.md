@@ -99,16 +99,16 @@ Logging a rejection server-side is fine and useful for tuning.
 - 🎯 **Google Ads conversion** — `Lead - Contact Form` (client-side, on submit success). See "Google Ads conversion tracking" below.
 - 🔵 **Meta Pixel** — `Lead` event, `content_name: "contact"` (client-side, on submit success). See "Meta Pixel" below.
 
-**Fields:**
-1. Student Name (first + last) — required
-2. Student's Date of Birth — required
-3. Private lessons or band program? — radio: `Private Lessons` / `Band and Private Lesson` — required
-4. Subject(s) — checkbox (17 instruments) — required
-5. Years of experience — text — required
-6. Parent / Guardian Name (first + last) — required
-7. Parent / Guardian Phone — required
-8. Parent / Guardian Email — required
-9. How did you hear about us? — text — required
+**Fields** (shared `LeadForm` component, `src/components/LeadForm.tsx`):
+1. Are the lessons for you or your child? — radio: `Me` / `My child` — required (defaults to `My child`, so the full form is visible on load; `Me` hides the parent name fields)
+2. Your Name / Child's Name (first + last) — required
+3. Your Date of Birth / Child's Date of Birth — required (ages 6+)
+4. Instrument(s) — dropdown with removable tags (17 instruments) — required (at least 1)
+5. Parent / Guardian Name (first + last) — required for `My child` only (for `Me`, the student's own name fills the parent fields on submit)
+6. Your Email / Parent/Guardian Email — required
+7. Your Phone / Parent/Guardian Phone — required (valid 10–15 digit phone; invalid US numbers blocked)
+8. How Did You Hear About Us? — select dropdown (Referred by a friend, Facebook, Instagram, Google, Print Advertising, Other) — optional
+9. Anything Else? — textarea — optional
 
 ---
 
@@ -252,16 +252,16 @@ landing page, referrer, and PostHog distinct ID. The same `Lead ID` is attached 
 PostHog's `form_submitted` event, providing the non-PII join key for later
 lifecycle events and offline conversion reporting.
 
-**Fields:**
-1. Student Name (first + last) — required
-2. Student Date of Birth — required
-3. Instrument — select dropdown (8 options) — required
-4. Experience Level — select: Never Played / Some Experience / Currently Taking Lessons — required
-5. Parent / Guardian Name (first + last) — required (note: shown only if student is under 18)
-6. Parent / Guardian Email — required
-7. Parent / Guardian Phone — required
-8. How Did You Hear About Us? — text — required
-9. Anything Else? — text — optional
+**Fields** (shared `LeadForm` component, `src/components/LeadForm.tsx`):
+1. Are the lessons for you or your child? — radio: `Me` / `My child` — required (defaults to `My child`, so the full form is visible on load; `Me` hides the parent name fields)
+2. Your Name / Child's Name (first + last) — required
+3. Your Date of Birth / Child's Date of Birth — required (ages 6+)
+4. Instrument(s) — dropdown with removable tags (17 instruments) — required (at least 1)
+5. Parent / Guardian Name (first + last) — required for `My child` only (for `Me`, the student's own name fills the parent fields on submit)
+6. Your Email / Parent/Guardian Email — required
+7. Your Phone / Parent/Guardian Phone — required (valid 10–15 digit phone; invalid US numbers blocked)
+8. How Did You Hear About Us? — select dropdown (Referred by a friend, Facebook, Instagram, Google, Print Advertising, Other) — optional
+9. Anything Else? — textarea — optional
 
 ---
 
