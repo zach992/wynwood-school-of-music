@@ -9,6 +9,7 @@ import { dobRejectedResponse, validateMinimumAge } from "@/lib/age";
 import { airtableAttributionFields } from "@/lib/lead-attribution";
 import { airtableLeadSourceFields, leadTableName } from "@/lib/lead-table";
 import { buildLeadAirtableFields, normalizeLeadPayload } from "@/lib/lead-form";
+import { sendLeadAlert } from "@/lib/lead-alert";
 
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -127,6 +128,10 @@ export async function POST(req: NextRequest) {
       }),
     }).catch((err) => console.error("[api/trial-lesson] Zapier forward failed:", err));
   }
+
+  // Staff text alert (speed to lead). Awaited so the server finishes it before
+  // responding; it never throws and is capped at ~5s.
+  await sendLeadAlert("Trial", lead, { logPrefix: "[api/trial-lesson]" });
 
   return acceptedResponse({ leadId });
 }

@@ -278,6 +278,46 @@ lifecycle events and offline conversion reporting.
 
 ---
 
+## Staff text alerts for new leads (speed to lead)
+
+When a lead is accepted by `/api/contact` or `/api/trial-lesson`, the server
+texts the staff through the Quo API so someone can call back quickly. The alert
+is sent only after the spam guard, field validation, phone check, and minimum-age
+check pass (and, for the Trial form, after the Airtable save succeeds; for the
+Contact form, unless both the Airtable write and the staff email fail). Honeypot
+and too-fast submissions that are silently discarded never trigger an alert.
+
+Each staff number gets its own 1:1 text (never a group thread), sent from the
+Quo Sales line. The route waits for the sends to finish before responding, but
+they are capped at about 5 seconds, and any failure is only logged. A failed or
+slow text never changes the form's response.
+
+Example text:
+
+```
+New WSM lead: Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121
+
+Call within 5 min: leads called in 5 min are 100x more likely to be reached.
+```
+
+The text is the same for the Contact and Trial forms. For an adult learner
+(`Me`), the text shows only that person's name, without "for <student>".
+Multiple instruments are comma-separated. The whole text is kept to about 320
+characters.
+
+**Server env vars** (set in Railway; never commit them):
+
+| Variable | Purpose |
+|---|---|
+| `QUO_API_KEY` | Quo API key. |
+| `QUO_FROM_NUMBER` | Sender: the Quo phone number ID (e.g. the Sales line's `PN...` ID) or its E.164 number. |
+| `LEAD_ALERT_PHONES` | Comma-separated staff numbers in E.164 format, e.g. `+1XXXXXXXXXX,+1YYYYYYYYYY`. |
+
+If any of the three is missing, alerts are skipped and an info line is logged.
+Code: `src/lib/lead-alert.ts`. Tests: `npm run test:lead-alert`.
+
+---
+
 ## mailto links (no form, just `mailto:`)
 
 | Address | Where it appears | Used for |

@@ -18,6 +18,7 @@ import {
   normalizeLeadPayload,
   type NormalizedLeadPayload,
 } from "@/lib/lead-form";
+import { sendLeadAlert } from "@/lib/lead-alert";
 
 function esc(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -226,6 +227,10 @@ export async function POST(req: NextRequest) {
       headers: { "content-type": "application/json" },
     });
   }
+
+  // Staff text alert (speed to lead), only for an accepted lead. Awaited so the
+  // server finishes it before responding; it never throws and is capped at ~5s.
+  await sendLeadAlert("Contact", lead, { logPrefix: "[api/contact]" });
 
   return acceptedResponse({ leadId });
 }
