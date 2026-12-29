@@ -55,12 +55,12 @@ function clean(value: unknown): string {
 
 /**
  * Builds the plain-text staff alert:
- *   New WSM lead (Trial): Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121 · neha@example.com
+ *   New WSM lead: Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121
+ *
  *   Call within 5 min: leads called in 5 min are 100x more likely to be reached.
  * Adult ("Me") leads show only the person's own name, without "for <student>".
  */
 export function buildLeadAlertMessage(
-  form: LeadAlertForm,
   lead: LeadAlertLead,
   now: Date = new Date()
 ): string {
@@ -80,30 +80,28 @@ export function buildLeadAlertMessage(
 
   const instruments = (lead.subjects ?? []).map(clean).filter(Boolean);
   const phone = formatLeadPhone(clean(lead.parentPhone));
-  const email = clean(lead.parentEmail);
 
   const build = (list: string[]) => {
     const details = [who];
     if (age != null) details.push(`age ${age}`);
     if (list.length) details.push(list.join(", "));
-    let line = `New WSM lead (${form}): ${details.join(", ")}.`;
-    const contact = [phone ? `Call ${phone}` : "", email].filter(Boolean).join(" · ");
-    if (contact) line += ` ${contact}`;
+    let line = `New WSM lead: ${details.join(", ")}.`;
+    if (phone) line += ` Call ${phone}`;
     return line;
   };
 
   let shown = instruments;
   let first = build(shown);
   // Keep the whole text within the limit by shortening the instrument list.
-  while (first.length + 1 + LEAD_ALERT_SPEED_LINE.length > LEAD_ALERT_MAX_CHARS && shown.length > 1) {
+  while (first.length + 2 + LEAD_ALERT_SPEED_LINE.length > LEAD_ALERT_MAX_CHARS && shown.length > 1) {
     shown = shown.slice(0, -1);
     first = build([...shown, `+${instruments.length - shown.length} more`]);
   }
-  if (first.length + 1 + LEAD_ALERT_SPEED_LINE.length > LEAD_ALERT_MAX_CHARS) {
-    const room = LEAD_ALERT_MAX_CHARS - LEAD_ALERT_SPEED_LINE.length - 2;
+  if (first.length + 2 + LEAD_ALERT_SPEED_LINE.length > LEAD_ALERT_MAX_CHARS) {
+    const room = LEAD_ALERT_MAX_CHARS - LEAD_ALERT_SPEED_LINE.length - 3;
     first = first.slice(0, Math.max(0, room)).trimEnd() + "…";
   }
-  return `${first}\n${LEAD_ALERT_SPEED_LINE}`;
+  return `${first}\n\n${LEAD_ALERT_SPEED_LINE}`;
 }
 
 export interface LeadAlertConfig {
@@ -195,7 +193,7 @@ export async function sendLeadAlert(
       console.info(`${prefix} Staff lead text alerts skipped (not configured: ${missing.join(", ")})`);
       return { skipped: true, sent: 0, failed: 0 };
     }
-    const content = buildLeadAlertMessage(form, lead);
+    const content = buildLeadAlertMessage(lead);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? QUO_TIMEOUT_MS);
     try {

@@ -51,39 +51,59 @@ test("speed-to-lead line is the exact approved sentence", () => {
 
 test("child lead message names the parent and the student", () => {
   assert.equal(
-    buildLeadAlertMessage("Trial", child, NOW),
-    "New WSM lead (Trial): Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121 · neha22sa@gmail.com\n" +
+    buildLeadAlertMessage(child, NOW),
+    "New WSM lead: Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121\n\n" +
       LEAD_ALERT_SPEED_LINE
   );
 });
 
 test("adult Me lead uses only the person's own name", () => {
-  const msg = buildLeadAlertMessage("Contact", adult, NOW);
+  const msg = buildLeadAlertMessage(adult, NOW);
   assert.equal(
     msg,
-    "New WSM lead (Contact): Jordan Lee, age 32, Keyboard. Call (305) 555-0142 · jordan@example.com\n" +
+    "New WSM lead: Jordan Lee, age 32, Keyboard. Call (305) 555-0142\n\n" +
       LEAD_ALERT_SPEED_LINE
   );
   assert.ok(!msg.includes(" for "));
 });
 
 test("multiple instruments are comma-joined", () => {
-  const msg = buildLeadAlertMessage("Contact", { ...child, subjects: ["Keyboard", "Voice", "Drums"] }, NOW);
-  assert.ok(msg.startsWith("New WSM lead (Contact): Neha Saraiya for Inaaya Garg, age 6, Keyboard, Voice, Drums. Call"));
-  assert.ok(msg.endsWith("\n" + LEAD_ALERT_SPEED_LINE));
+  const msg = buildLeadAlertMessage({ ...child, subjects: ["Keyboard", "Voice", "Drums"] }, NOW);
+  assert.ok(msg.startsWith("New WSM lead: Neha Saraiya for Inaaya Garg, age 6, Keyboard, Voice, Drums. Call (347) 348-1121"));
+  assert.ok(msg.endsWith("\n\n" + LEAD_ALERT_SPEED_LINE));
 });
 
 test("age comes from the date of birth", () => {
-  const msg = buildLeadAlertMessage("Trial", { ...child, dob: "2016-12-30", studentAge: null }, NOW);
+  const msg = buildLeadAlertMessage({ ...child, dob: "2016-12-30", studentAge: null }, NOW);
   assert.ok(msg.includes(", age 9, "), msg);
 });
 
 test("long instrument lists stay within the length limit and keep the speed line", () => {
   const subjects = Array.from({ length: 17 }, (_, i) => `Very Long Instrument Name ${i + 1}`);
-  const msg = buildLeadAlertMessage("Trial", { ...child, subjects }, NOW);
+  const msg = buildLeadAlertMessage({ ...child, subjects }, NOW);
   assert.ok(msg.length <= LEAD_ALERT_MAX_CHARS, String(msg.length));
-  assert.ok(msg.endsWith("\n" + LEAD_ALERT_SPEED_LINE));
+  assert.ok(msg.endsWith("\n\n" + LEAD_ALERT_SPEED_LINE));
   assert.ok(msg.includes("more"));
+});
+
+test("matches the exact format Zach approved from the sample text", () => {
+  const sample: LeadAlertLead = {
+    ...child,
+    studentFirstName: "Example",
+    studentLastName: "Student",
+    studentFullName: "Example Student",
+    parentFirstName: "Sample",
+    parentLastName: "Parent",
+    parentFullName: "Sample Parent",
+    dob: "2018-05-10",
+    studentAge: 8,
+    parentPhone: "3055550100",
+    parentEmail: "sample.parent@example.com",
+  };
+  assert.equal(
+    buildLeadAlertMessage(sample, NOW),
+    "New WSM lead: Sample Parent for Example Student, age 8, Keyboard. Call (305) 555-0100\n\nCall within 5 min: leads called in 5 min are 100x more likely to be reached."
+  );
 });
 
 test("formatLeadPhone formats US numbers and leaves others alone", () => {
@@ -135,7 +155,7 @@ test("sends one separate 1:1 text per staff recipient", async () => {
   assert.deepEqual(bodies.map((b) => b.to), [["+15555550100"], ["+15555550101"]]);
   assert.ok(urls.every((u) => u === "https://api.quo.com/messages"));
   assert.equal(bodies[0].from, "PNtest");
-  assert.equal(bodies[0].content, buildLeadAlertMessage("Trial", child));
+  assert.equal(bodies[0].content, buildLeadAlertMessage(child));
 });
 
 test("Quo errors and timeouts are swallowed", async () => {

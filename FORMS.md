@@ -295,11 +295,12 @@ slow text never changes the form's response.
 Example text:
 
 ```
-New WSM lead (Trial): Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121 · neha22sa@gmail.com
+New WSM lead: Neha Saraiya for Inaaya Garg, age 6, Keyboard. Call (347) 348-1121
+
 Call within 5 min: leads called in 5 min are 100x more likely to be reached.
 ```
 
-The first word in parentheses is `Contact` or `Trial`. For an adult learner
+The text is the same for the Contact and Trial forms. For an adult learner
 (`Me`), the text shows only that person's name, without "for <student>".
 Multiple instruments are comma-separated. The whole text is kept to about 320
 characters.
