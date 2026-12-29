@@ -191,7 +191,9 @@ function externalReferrer(): string | undefined {
 export function captureLeadAttributionFromUrl(): void {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams(window.location.search);
-  const hasAttribution = Object.keys(queryMappings).some((key) => params.has(key));
+  const hasAttribution =
+    Object.keys(queryMappings).some((key) => params.has(key)) ||
+    params.has("gad_campaignid");
 
   if (!hasAttribution) {
     const session = readStoredAttribution("sessionStorage", SESSION_STORAGE_KEY);
@@ -222,6 +224,14 @@ export function captureLeadAttributionFromUrl(): void {
   for (const [queryKey, field] of Object.entries(queryMappings)) {
     const value = cleanString(params.get(queryKey));
     if (value) next[field as keyof LeadAttribution] = value;
+  }
+
+  // Google Ads auto-tagging adds gad_campaignid on its own. Use it for the
+  // campaign ID only when the custom campaign_id parameter is missing or
+  // empty, so an explicit campaign_id always wins.
+  if (!next.googleCampaignId) {
+    const gadCampaignId = cleanString(params.get("gad_campaignid"));
+    if (gadCampaignId) next.googleCampaignId = gadCampaignId;
   }
 
   // Tagged visits persist for the attribution window. The session copy is a
