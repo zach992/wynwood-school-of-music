@@ -386,3 +386,68 @@ test("capture remains a no-op during server rendering", () => {
   assert.doesNotThrow(() => captureLeadAttributionFromUrl());
   assert.deepEqual(getLeadAttribution(), {});
 });
+
+test("fills Google Campaign ID from gad_campaignid when campaign_id is absent", () => {
+  const taggedUrl =
+    "https://www.wynwoodschoolofmusic.com/?gad_source=1&gad_campaignid=22741011776&gbraid=test-braid&gclid=test-click";
+  installBrowser(taggedUrl, "", new MemoryStorage(), new MemoryStorage());
+
+  captureLeadAttributionFromUrl();
+
+  const attribution = getLeadAttribution();
+  assert.equal(attribution.googleCampaignId, "22741011776");
+  assert.equal(attribution.gclid, "test-click");
+  assert.equal(attribution.gbraid, "test-braid");
+  assert.equal(attribution.landingPage, taggedUrl);
+});
+
+test("treats a visit tagged only with gad_campaignid as a tagged visit", () => {
+  const localStorage = new MemoryStorage();
+  const sessionStorage = new MemoryStorage();
+  installBrowser(
+    "https://www.wynwoodschoolofmusic.com/",
+    "https://www.google.com/",
+    localStorage,
+    sessionStorage
+  );
+  captureLeadAttributionFromUrl();
+
+  const taggedUrl = "https://www.wynwoodschoolofmusic.com/?gad_campaignid=22741011776";
+  installBrowser(taggedUrl, "", localStorage, sessionStorage);
+  captureLeadAttributionFromUrl();
+
+  const attribution = getLeadAttribution();
+  assert.equal(attribution.googleCampaignId, "22741011776");
+  assert.equal(attribution.landingPage, taggedUrl);
+  assert.equal(attribution.referrer, undefined);
+  assert.equal(
+    JSON.parse(localStorage.getItem("wsm_lead_attribution_v1") || "{}").googleCampaignId,
+    "22741011776"
+  );
+});
+
+test("prefers campaign_id over gad_campaignid when both are present", () => {
+  installBrowser(
+    "https://www.wynwoodschoolofmusic.com/?gad_campaignid=22741011776&campaign_id=11111111111&gclid=test-click",
+    "",
+    new MemoryStorage(),
+    new MemoryStorage()
+  );
+
+  captureLeadAttributionFromUrl();
+
+  assert.equal(getLeadAttribution().googleCampaignId, "11111111111");
+});
+
+test("falls back to gad_campaignid when campaign_id is empty", () => {
+  installBrowser(
+    "https://www.wynwoodschoolofmusic.com/?campaign_id=&gad_campaignid=22741011776",
+    "",
+    new MemoryStorage(),
+    new MemoryStorage()
+  );
+
+  captureLeadAttributionFromUrl();
+
+  assert.equal(getLeadAttribution().googleCampaignId, "22741011776");
+});
