@@ -184,4 +184,15 @@ export const teamBios: TeamBio[] = [
     philosophy:
       "I play what's in my heart always. My biggest goal as a teacher is to give my students the tools and knowledge to do the same.",
   },
+  {
+    slug: "rodrigo-rovira",
+    name: "Rodrigo Rovira",
+    role: "Voice, Piano, Music Production",
+    portraitSrc: "/images/team/bios/rodrigo-rovira.webp",
+    bioParagraphs: [
+      "Rodrigo Rovira is a Miami-raised vocalist, musician, and educator who has been singing since age six. He is completing his degree at Florida International University, majoring in Music Technology and minoring in Music Business, and expects to graduate in early 2027. At FIU, he studied jazz voice under Lisanne Lyons and performed with the university's Jazz Vocal Ensemble for three years.",
+      "Although his musical training is rooted in jazz, Rodrigo is also passionate about R&B and pop, embracing a variety of musical styles in both his singing and teaching.",
+      "As a voice, piano, and music production instructor, Rodrigo enjoys connecting with his students and helping them grow as musicians. He strives to create a supportive, engaging learning environment where students leave each lesson feeling more confident and one step closer to playing, creating, and performing the music they love.",
+    ],
+  },
 ];
