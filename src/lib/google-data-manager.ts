@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
+import { createHash, sign } from "node:crypto";
 import {
   normalizeEmail,
   normalizePhone,
@@ -51,7 +51,161 @@ function buildUserIdentifiers(email?: string, phone?: string) {
   return identifiers;
 }
 
+type ServiceAccount = {
+  clientEmail: string;
+  privateKey: string;
+  projectId?: string;
+};
+
+let cachedServiceAccountToken:
+  | { value: string; expiresAt: number; credentials: string }
+  | undefined;
+
+function serviceAccountEnv(): string | undefined {
+  return process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim() || undefined;
+}
+
+function parseServiceAccount(raw: string): ServiceAccount {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // The JSON parser's own error can quote part of the input, so drop it.
+    throw new Error(
+      "GOOGLE_SERVICE_ACCOUNT_JSON is not valid JSON; expected the contents of a Google service account key file"
+    );
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(
+      "GOOGLE_SERVICE_ACCOUNT_JSON must be a JSON object containing client_email and private_key"
+    );
+  }
+  const key = parsed as Record<string, unknown>;
+  if (
+    typeof key.client_email !== "string" ||
+    !key.client_email.trim() ||
+    typeof key.private_key !== "string" ||
+    !key.private_key.trim()
+  ) {
+    throw new Error(
+      "GOOGLE_SERVICE_ACCOUNT_JSON must contain client_email and private_key"
+    );
+  }
+  return {
+    clientEmail: key.client_email.trim(),
+    privateKey: key.private_key,
+    projectId:
+      typeof key.project_id === "string" && key.project_id.trim()
+        ? key.project_id.trim()
+        : undefined,
+  };
+}
+
+function encodeJwtPart(value: object): string {
+  return Buffer.from(JSON.stringify(value)).toString("base64url");
+}
+
+async function getServiceAccountAccessToken(raw: string): Promise<string> {
+  const account = parseServiceAccount(raw);
+  if (
+    cachedServiceAccountToken &&
+    cachedServiceAccountToken.credentials === raw &&
+    cachedServiceAccountToken.expiresAt > Date.now() + 5 * 60 * 1_000
+  ) {
+    return cachedServiceAccountToken.value;
+  }
+
+  const iat = Math.floor(Date.now() / 1_000);
+  const unsigned = [
+    encodeJwtPart({ alg: "RS256", typ: "JWT" }),
+    encodeJwtPart({
+      iss: account.clientEmail,
+      scope: "https://www.googleapis.com/auth/datamanager",
+      aud: TOKEN_ENDPOINT,
+      iat,
+      exp: iat + 3_600,
+    }),
+  ].join(".");
+
+  let signature: string;
+  try {
+    signature = sign("RSA-SHA256", Buffer.from(unsigned), account.privateKey).toString(
+      "base64url"
+    );
+  } catch {
+    throw new Error(
+      "GOOGLE_SERVICE_ACCOUNT_JSON contains an invalid RSA private_key"
+    );
+  }
+
+  const body = new URLSearchParams({
+    grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+    assertion: `${unsigned}.${signature}`,
+  });
+  const response = await fetch(TOKEN_ENDPOINT, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body,
+    cache: "no-store",
+  });
+  const payload = (await response.json().catch(() => null)) as {
+    access_token?: string;
+    expires_in?: number;
+    error?: string;
+  } | null;
+  if (
+    !response.ok ||
+    typeof payload?.access_token !== "string" ||
+    !payload.access_token
+  ) {
+    const knownErrors = [
+      "invalid_grant",
+      "invalid_client",
+      "invalid_request",
+      "invalid_scope",
+      "unauthorized_client",
+      "unsupported_grant_type",
+      "access_denied",
+    ];
+    const code =
+      typeof payload?.error === "string" && knownErrors.includes(payload.error)
+        ? payload.error
+        : "unknown error";
+    throw new Error(
+      `Google service account token request failed (${response.status}): ${code}`
+    );
+  }
+  const expiresIn =
+    typeof payload.expires_in === "number" &&
+    Number.isFinite(payload.expires_in) &&
+    payload.expires_in > 0
+      ? payload.expires_in
+      : 3_600;
+  cachedServiceAccountToken = {
+    value: payload.access_token,
+    expiresAt: Date.now() + expiresIn * 1_000,
+    credentials: raw,
+  };
+  return cachedServiceAccountToken.value;
+}
+
+function getUserProject(): string {
+  const raw = serviceAccountEnv();
+  if (!raw) return requiredEnv("GOOGLE_DATA_MANAGER_PROJECT_ID");
+  const configured = process.env.GOOGLE_DATA_MANAGER_PROJECT_ID?.trim();
+  if (configured) return configured;
+  const { projectId } = parseServiceAccount(raw);
+  if (!projectId) {
+    throw new Error(
+      "GOOGLE_DATA_MANAGER_PROJECT_ID is not set and GOOGLE_SERVICE_ACCOUNT_JSON has no project_id"
+    );
+  }
+  return projectId;
+}
+
 async function getAccessToken(): Promise<string> {
+  const serviceAccount = serviceAccountEnv();
+  if (serviceAccount) return getServiceAccountAccessToken(serviceAccount);
   if (cachedAccessToken && cachedAccessToken.expiresAt > Date.now() + 5 * 60 * 1_000) {
     return cachedAccessToken.value;
   }
@@ -139,7 +293,7 @@ export async function ingestOfflineConversion(
     headers: {
       authorization: `Bearer ${accessToken}`,
       "content-type": "application/json",
-      "x-goog-user-project": requiredEnv("GOOGLE_DATA_MANAGER_PROJECT_ID"),
+      "x-goog-user-project": getUserProject(),
     },
     body: JSON.stringify(body),
     cache: "no-store",

@@ -15,6 +15,7 @@
     "diff-redirects": "node scripts/diff-squarespace-redirects.mjs",
     "sync-google-offline-conversions": "node scripts/run-google-offline-conversions.mjs",
     "test:lead-form": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test src/lib/lead-form.test.ts",
+    "test:google-data-manager": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --import ./scripts/google-data-manager-test-hooks.mjs --test src/lib/google-data-manager.test.ts",
     "test:lead-alert": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --import ./scripts/node-ts-extension-hooks.mjs --test src/lib/lead-alert.test.ts"
   },
   "dependencies": {
