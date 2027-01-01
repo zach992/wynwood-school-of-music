@@ -12,9 +12,9 @@ const publicKey = createPublicKey(privateKey);
 const clientEmail = "test@example-project.iam.gserviceaccount.com";
 
 const event: OfflineConversionEvent = {
-  conversionActionId: "7768102454",
+  conversionActionId: "7768102457",
   eventTimestamp: "2026-12-31T12:00:00Z",
-  transactionId: "test-lead:qualified",
+  transactionId: "test-lead:enrolled",
   gclid: "test-gclid",
 };
 

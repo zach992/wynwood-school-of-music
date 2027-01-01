@@ -223,6 +223,11 @@ export function buildLeadAirtableFields(
     "Lead Status": "New",
   };
 
+  if (lead.lessonFor === "me") {
+    fields["Lesson For"] = "Me";
+  } else if (lead.lessonFor === "child") {
+    fields["Lesson For"] = "My child";
+  }
   if (options.lessonType) {
     fields["Lesson Type"] = options.lessonType;
   }

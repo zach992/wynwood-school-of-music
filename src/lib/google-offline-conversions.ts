@@ -3,6 +3,7 @@ import "server-only";
 import { airtableList, airtableUpdate, type AirtableRecord } from "@/lib/airtable";
 import { ingestOfflineConversion } from "@/lib/google-data-manager";
 import { leadTableName } from "@/lib/lead-table";
+import { getConversionValue, type ConversionValue } from "@/lib/conversion-value";
 
 function leadTables(): string[] {
   return [leadTableName()];
@@ -15,15 +16,14 @@ const FIELDS = [
   "GBRAID",
   "WBRAID",
   "Final Outcome",
-  "Qualified At",
   "Finalized At",
   "Submitted",
-  "Google Qualified Lead Uploaded At",
+  "Student DOB",
   "Google Enrolled Student Uploaded At",
   "Google Ads Upload Error",
 ] as const;
 
-type Stage = "qualified" | "enrolled";
+type Stage = "enrolled";
 
 type UploadSummary = {
   scanned: number;
@@ -38,16 +38,25 @@ function stringField(record: AirtableRecord, name: string): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function eventTimestamp(record: AirtableRecord, stage: Stage): string {
-  const candidates =
-    stage === "qualified"
-      ? ["Qualified At", "Finalized At", "Submitted"]
-      : ["Finalized At", "Qualified At", "Submitted"];
-  for (const field of candidates) {
+function eventTimestamp(record: AirtableRecord): string {
+  for (const field of ["Finalized At", "Submitted"]) {
     const value = stringField(record, field);
     if (value && Number.isFinite(Date.parse(value))) return value;
   }
   throw new Error(`Lead ${record.id} has no valid conversion timestamp`);
+}
+
+// Enrollment value is based on age at the original submission, not at upload
+// time. With no usable date of birth or submission date, Google's default
+// applies.
+function enrollmentValue(record: AirtableRecord): ConversionValue | undefined {
+  const submitted = stringField(record, "Submitted");
+  if (!submitted) return undefined;
+  return getConversionValue(
+    "enrolled",
+    { dob: record.fields["Student DOB"] },
+    new Date(submitted)
+  );
 }
 
 function errorMessage(stage: Stage, error: unknown): string {
@@ -95,28 +104,25 @@ async function uploadStage(
   const leadId = stringField(record, "Lead ID");
   if (!leadId) throw new Error(`Lead ${record.id} has no Lead ID`);
 
-  const conversionActionId =
-    stage === "qualified"
-      ? process.env.GOOGLE_ADS_QUALIFIED_LEAD_ACTION_ID
-      : process.env.GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID;
+  const conversionActionId = process.env.GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID;
   if (!conversionActionId) {
-    throw new Error(
-      stage === "qualified"
-        ? "GOOGLE_ADS_QUALIFIED_LEAD_ACTION_ID is not set"
-        : "GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID is not set"
-    );
+    throw new Error("GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID is not set");
   }
 
+  const conversionValue = enrollmentValue(record);
   const response = await ingestOfflineConversion(
     {
       conversionActionId,
-      eventTimestamp: eventTimestamp(record, stage),
-      transactionId: `${leadId}:${stage}`,
+      eventTimestamp: eventTimestamp(record),
+      transactionId: `${leadId}:enrolled`,
       email: stringField(record, "Parent Email"),
       phone: stringField(record, "Parent Phone"),
       gclid: stringField(record, "GCLID"),
       gbraid: stringField(record, "GBRAID"),
       wbraid: stringField(record, "WBRAID"),
+      ...(conversionValue
+        ? { conversionValue: conversionValue.value, currency: conversionValue.currency }
+        : {}),
     },
     { validateOnly }
   );
@@ -153,7 +159,7 @@ export async function syncOfflineConversions(options: {
       pendingRecords = await airtableList(table, {
         fields: [...FIELDS],
         filterByFormula:
-          "AND(NOT({Lead ID}=BLANK()),OR(AND(OR({Final Outcome}='Qualified – Not Enrolled',{Final Outcome}='Enrolled'),{Google Qualified Lead Uploaded At}=BLANK()),AND({Final Outcome}='Enrolled',{Google Enrolled Student Uploaded At}=BLANK())))",
+          "AND(NOT({Lead ID}=BLANK()),{Final Outcome}='Enrolled',{Google Enrolled Student Uploaded At}=BLANK())",
       });
     } catch (error) {
       summary.failed += 1;
@@ -172,16 +178,11 @@ export async function syncOfflineConversions(options: {
       attemptedRecords += 1;
       summary.scanned += 1;
       const outcome = stringField(record, "Final Outcome");
-      const stages: Stage[] = [];
-
-      if (!record.fields["Google Qualified Lead Uploaded At"]) stages.push("qualified");
-      if (outcome === "Enrolled" && !record.fields["Google Enrolled Student Uploaded At"]) {
-        stages.push("enrolled");
-      }
-      if (stages.length === 0) {
+      if (outcome !== "Enrolled" || record.fields["Google Enrolled Student Uploaded At"]) {
         summary.skipped += 1;
         continue;
       }
+      const stages: Stage[] = ["enrolled"];
 
       const errors: string[] = [];
       const uploadedStages: Stage[] = [];
@@ -213,12 +214,8 @@ export async function syncOfflineConversions(options: {
               ? `${uploadedAt} — ${errors.join(" | ")}`.slice(0, 10_000)
               : null,
           };
-          for (const stage of uploadedStages) {
-            statusFields[
-              stage === "qualified"
-                ? "Google Qualified Lead Uploaded At"
-                : "Google Enrolled Student Uploaded At"
-            ] = uploadedAt;
+          if (uploadedStages.length > 0) {
+            statusFields["Google Enrolled Student Uploaded At"] = uploadedAt;
           }
 
           // Persist all successful stage timestamps and the combined diagnostic

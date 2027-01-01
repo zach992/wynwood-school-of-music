@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
 import { reportConversion } from "@/lib/google-ads";
+import { getConversionValue } from "@/lib/conversion-value";
 import { reportLead } from "@/lib/meta-pixel";
 import {
   getLeadAttribution,
@@ -206,7 +207,17 @@ export default function LeadForm({ variant }: { variant: LeadFormVariant }) {
           lead_id: result.leadId,
           ...posthogAttributionProperties(attribution),
         });
-        reportConversion(config.googleAdsConversion);
+        // lessonFor is always "me" or "child", so this always has a value.
+        const conversionValue = getConversionValue("lead", {
+          dob: formData.dob,
+          lessonFor,
+        });
+        if (conversionValue) {
+          reportConversion(config.googleAdsConversion, {
+            ...conversionValue,
+            transactionId: result.leadId,
+          });
+        }
         reportLead(config.metaLeadName);
       }
       router.push(config.redirectTo);
