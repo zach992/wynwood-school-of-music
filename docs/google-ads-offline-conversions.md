@@ -1,19 +1,49 @@
 # Google Ads offline conversion feed
 
 This feed runs daily and sends eligible Airtable leads to Google Ads through the
-Data Manager API. The two Google Ads actions remain **Secondary** until the feed
+Data Manager API. This feed uploads enrollments only. The Enrolled Student Google Ads action remains **Secondary** until the feed
 has been validated and has enough stable volume to be useful for bidding.
 
 ## Airtable rules
 
-- `Qualified – Not Enrolled` uploads `Qualified Lead` once.
-- `Enrolled` uploads both `Qualified Lead` and `Enrolled Student` once.
-- `Unqualified` is not uploaded.
+- Final Outcome `Enrolled` uploads `Enrolled Student` once.
+- All other outcomes, including `Qualified – Not Enrolled`, `Unqualified`, and
+  blank, are not uploaded. The former Qualified Lead action (7768102454) is
+  retired; its Airtable fields remain for historical records but are not read
+  or written by this feed.
 - A `Lead ID` is required, so records created before the attribution deployment
   are not accidentally backfilled.
-- The two `Uploaded At` fields are the idempotency guard. Google also receives a
-  stage-specific transaction ID derived from the Lead ID.
+- `Google Enrolled Student Uploaded At` is the idempotency guard. Google also
+  receives a stable transaction ID derived from the Lead ID.
 - A failed upload writes a timestamped explanation to `Google Ads Upload Error`.
+
+## Conversion values
+
+`src/lib/conversion-value.ts` calculates values for both website forms and this
+feed. Under 18 is a kid (including historical leads under 6); 18 and older is an
+adult. Age is calculated from the date of birth in Miami time (America/New_York).
+The website uses the current time; this feed uses the Airtable `Submitted` date,
+so a later enrollment doesn't change the classification.
+
+| Conversion action | Kid | Adult | If the date of birth is unusable |
+| --- | --- | --- | --- |
+| Lead - Free Trial, Lead - Contact Form | $100 | $25 | Browser uses the form answer: "me" is adult, "my child" is kid |
+| Enrolled Student | $1,200 | $700 | No value sent; Google default ($1,200), also used if `Submitted` is missing or invalid |
+
+Both website forms send `value`, `currency: "USD"`, and `transaction_id` set to
+the Lead ID when one is available. The offline feed sends `conversionValue` and
+`currency: "USD"` through Data Manager for enrolled students only. Offline transaction IDs remain `<Lead ID>:enrolled`.
+Neither path sends age, date of birth, or who the lessons are for to Google.
+
+Both website forms save the "Are the lessons for you or your child?" answer to
+the Airtable `Lesson For` single-select field (`Me` or `My child`). This is for
+internal records only; offline value calculation uses the date of birth.
+Leads submitted before this field existed remain blank.
+
+The two website conversion actions must be set in Google Ads to use different
+values for each conversion; otherwise Google ignores the value the website
+sends and records the default. Keep Enrolled Student secondary. Already
+uploaded offline conversions are not resent when these rules change.
 
 ## Required deployment variables
 
@@ -24,7 +54,6 @@ AIRTABLE_LEADS_TABLE
 CRON_SECRET
 GOOGLE_SERVICE_ACCOUNT_JSON
 GOOGLE_ADS_CUSTOMER_ID
-GOOGLE_ADS_QUALIFIED_LEAD_ACTION_ID
 GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID
 GOOGLE_OFFLINE_CONVERSIONS_ENABLED
 GOOGLE_OFFLINE_CONVERSIONS_LIVE_ENABLED
@@ -37,7 +66,6 @@ Current Google Ads IDs:
 
 ```text
 GOOGLE_ADS_CUSTOMER_ID=2525579805
-GOOGLE_ADS_QUALIFIED_LEAD_ACTION_ID=7768102454
 GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID=7768102457
 GOOGLE_OFFLINE_CONVERSIONS_ENABLED=false
 GOOGLE_OFFLINE_CONVERSIONS_LIVE_ENABLED=false
@@ -104,4 +132,4 @@ change them to `CONSENT_GRANTED` globally without a supportable consent record.
 6. Set `GOOGLE_OFFLINE_CONVERSIONS_LIVE_ENABLED=true` to allow the daily cron
    to ingest newly classified leads.
 7. Compare Airtable upload timestamps, Data Manager diagnostics, Google Ads
-   counts, and PostHog Lead IDs before considering either action for bidding.
+   counts, and PostHog Lead IDs before considering Enrolled Student for bidding.

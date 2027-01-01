@@ -23,6 +23,9 @@ export type OfflineConversionEvent = LeadIdentifiers & {
   conversionActionId: string;
   eventTimestamp: string;
   transactionId: string;
+  // Omit both to let Google Ads apply the conversion action's default value.
+  conversionValue?: number;
+  currency?: "USD";
 };
 
 type DataManagerResponse = {
@@ -244,6 +247,9 @@ export async function ingestOfflineConversion(
         eventTimestamp: new Date(event.eventTimestamp).toISOString(),
         transactionId: event.transactionId,
         eventSource: "WEB",
+        ...(event.conversionValue !== undefined && event.currency !== undefined
+          ? { conversionValue: event.conversionValue, currency: event.currency }
+          : {}),
         ...(Object.keys(adIdentifiers).length ? { adIdentifiers } : {}),
         ...(userIdentifiers.length
           ? { userData: { userIdentifiers } }

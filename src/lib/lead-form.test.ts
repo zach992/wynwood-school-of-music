@@ -264,3 +264,38 @@ test("isAdultLearnerLead treats \"me\" as an adult and uses the legacy check for
     false
   );
 });
+
+test("buildLeadAirtableFields saves Lesson For using the form's wording", () => {
+  const base = {
+    studentFirstName: "Maya",
+    studentLastName: "Rivera",
+    dob: "1996-04-12",
+    subjects: ["Piano"],
+    parentFirstName: "Sofia",
+    parentLastName: "Rivera",
+    parentEmail: "maya@example.com",
+    parentPhone: "305-555-2345",
+    hearAboutUs: "",
+    notes: "",
+  };
+  const cases = [
+    { lessonFor: "me", expected: "Me" },
+    { lessonFor: "child", expected: "My child" },
+    { lessonFor: undefined, expected: undefined },
+    { lessonFor: "unknown", expected: undefined },
+  ];
+  for (const item of cases) {
+    const normalized = normalizeLeadPayload({ ...base, lessonFor: item.lessonFor });
+    assert.equal(normalized.ok, true);
+    if (!normalized.ok) continue;
+    // Contact omits lessonType; the trial form supplies it.
+    for (const options of [
+      { submittedAt: "2026-12-31T12:00:00Z" },
+      { submittedAt: "2026-12-31T12:00:00Z", lessonType: "Private Lessons" },
+    ]) {
+      const fields = buildLeadAirtableFields(normalized.data, options);
+      assert.equal(fields["Lesson For"], item.expected);
+      assert.equal(Object.hasOwn(fields, "Lesson For"), item.expected !== undefined);
+    }
+  }
+});

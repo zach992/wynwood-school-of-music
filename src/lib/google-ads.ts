@@ -25,6 +25,13 @@ const CONVERSION_LABELS = {
 
 export type GoogleAdsConversion = keyof typeof CONVERSION_LABELS;
 
+// Only these fields are forwarded to Google. Never include personal details.
+export type ConversionDetails = {
+  value: number;
+  currency: "USD";
+  transactionId?: unknown;
+};
+
 type GtagFn = (...args: unknown[]) => void;
 
 type GtagWindow = Window & {
@@ -67,13 +74,21 @@ function resolveGtag(): GtagFn | null {
  * during SSR, or when a blocker has prevented gtag.js from loading. It never
  * throws, so it cannot break a form submission.
  */
-export function reportConversion(conversion: GoogleAdsConversion): void {
+export function reportConversion(
+  conversion: GoogleAdsConversion,
+  details: ConversionDetails
+): void {
   try {
     const gtag = resolveGtag();
     if (!gtag) return;
 
     gtag("event", "conversion", {
       send_to: `${GOOGLE_ADS_ID}/${CONVERSION_LABELS[conversion]}`,
+      value: details.value,
+      currency: details.currency,
+      ...(typeof details.transactionId === "string" && details.transactionId !== ""
+        ? { transaction_id: details.transactionId }
+        : {}),
     });
   } catch (err) {
     // Analytics must never take a form submission down with it.
