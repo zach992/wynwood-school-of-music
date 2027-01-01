@@ -21,9 +21,6 @@ const event: OfflineConversionEvent = {
 const ENV_NAMES = [
   "GOOGLE_SERVICE_ACCOUNT_JSON",
   "GOOGLE_DATA_MANAGER_PROJECT_ID",
-  "GOOGLE_DATA_MANAGER_CLIENT_ID",
-  "GOOGLE_DATA_MANAGER_CLIENT_SECRET",
-  "GOOGLE_DATA_MANAGER_REFRESH_TOKEN",
   "GOOGLE_ADS_CUSTOMER_ID",
 ];
 const originalEnv = Object.fromEntries(ENV_NAMES.map((name) => [name, process.env[name]]));
@@ -45,13 +42,6 @@ function serviceAccount(overrides: Record<string, unknown> = {}): string {
     scenario,
     ...overrides,
   });
-}
-
-function setLegacyCredentials() {
-  process.env.GOOGLE_DATA_MANAGER_CLIENT_ID = "legacy-client";
-  process.env.GOOGLE_DATA_MANAGER_CLIENT_SECRET = "legacy-secret";
-  process.env.GOOGLE_DATA_MANAGER_REFRESH_TOKEN = "legacy-refresh";
-  process.env.GOOGLE_DATA_MANAGER_PROJECT_ID = "legacy-project";
 }
 
 const tokenCalls = () => calls.filter((call) => call.url === "https://oauth2.googleapis.com/token");
@@ -107,8 +97,7 @@ afterEach(() => {
   }
 });
 
-test("service account signs a JWT and takes precedence over the refresh token", async () => {
-  setLegacyCredentials();
+test("service account signs a JWT and uses the key project by default", async () => {
   delete process.env.GOOGLE_DATA_MANAGER_PROJECT_ID;
   process.env.GOOGLE_SERVICE_ACCOUNT_JSON = serviceAccount();
 
@@ -168,7 +157,6 @@ test("service account uses the configured project and caches its token until nea
 });
 
 test("invalid service account configuration fails without leaking key material", async () => {
-  setLegacyCredentials();
   const invalid = [
     "SENSITIVE_TEST_MARKER",
     '{"private_key":"SENSITIVE_TEST_MARKER"',
@@ -177,10 +165,15 @@ test("invalid service account configuration fails without leaking key material",
     JSON.stringify({ client_email: clientEmail, private_key: { value: "SENSITIVE_TEST_MARKER" } }),
     serviceAccount({ private_key: "SENSITIVE_TEST_MARKER" }),
   ];
+  process.env.GOOGLE_SERVICE_ACCOUNT_JSON = serviceAccount();
+  await ingestOfflineConversion(event, { validateOnly: true });
+  calls = [];
+
   for (const value of invalid) {
     process.env.GOOGLE_SERVICE_ACCOUNT_JSON = value;
     await assert.rejects(ingestOfflineConversion(event, { validateOnly: true }), assertSafeError);
   }
+  assert.equal(calls.length, 0);
 
   process.env.GOOGLE_SERVICE_ACCOUNT_JSON = serviceAccount({ project_id: undefined });
   delete process.env.GOOGLE_DATA_MANAGER_PROJECT_ID;
@@ -210,24 +203,17 @@ test("service account token errors are sanitized and retried on the next upload"
   assert.equal(ingestCalls().length, 1);
 });
 
-test("unset or empty service account uses the existing refresh-token flow", async () => {
-  setLegacyCredentials();
+test("missing or empty service account fails even when a token is cached", async () => {
   process.env.GOOGLE_SERVICE_ACCOUNT_JSON = serviceAccount();
   await ingestOfflineConversion(event, { validateOnly: true });
+  calls = [];
 
+  const expected = /GOOGLE_SERVICE_ACCOUNT_JSON is not set; a Google service account key is required/;
   delete process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-  await ingestOfflineConversion(event, { validateOnly: true });
-  process.env.GOOGLE_SERVICE_ACCOUNT_JSON = "";
-  await ingestOfflineConversion(event, { validateOnly: true });
-
-  assert.equal(tokenCalls().length, 2);
-  assert.deepEqual(Object.fromEntries(form(tokenCalls()[1])), {
-    client_id: "legacy-client",
-    client_secret: "legacy-secret",
-    refresh_token: "legacy-refresh",
-    grant_type: "refresh_token",
-  });
-  const legacyHeaders = new Headers(ingestCalls()[1].init.headers);
-  assert.equal(legacyHeaders.get("authorization"), `Bearer token-${tokenCount}`);
-  assert.equal(legacyHeaders.get("x-goog-user-project"), "legacy-project");
+  await assert.rejects(ingestOfflineConversion(event, { validateOnly: true }), expected);
+  for (const value of ["", "   "]) {
+    process.env.GOOGLE_SERVICE_ACCOUNT_JSON = value;
+    await assert.rejects(ingestOfflineConversion(event, { validateOnly: true }), expected);
+  }
+  assert.equal(calls.length, 0);
 });

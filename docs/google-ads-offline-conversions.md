@@ -22,6 +22,7 @@ AIRTABLE_TOKEN
 AIRTABLE_BASE_ID
 AIRTABLE_LEADS_TABLE
 CRON_SECRET
+GOOGLE_SERVICE_ACCOUNT_JSON
 GOOGLE_ADS_CUSTOMER_ID
 GOOGLE_ADS_QUALIFIED_LEAD_ACTION_ID
 GOOGLE_ADS_ENROLLED_STUDENT_ACTION_ID
@@ -44,25 +45,21 @@ GOOGLE_OFFLINE_CONVERSIONS_LIVE_ENABLED=false
 
 ## Google authentication
 
-Preferred: set `GOOGLE_SERVICE_ACCOUNT_JSON` to the full JSON key of a service
-account that has been added as a user in the Google Ads account with access to
-upload conversions. Enable the Data Manager API in the service account's Google
-Cloud project. The server signs a JWT with the `https://www.googleapis.com/auth/datamanager`
+The feed authenticates only with a Google service account. Set the required
+`GOOGLE_SERVICE_ACCOUNT_JSON` variable to the full JSON key of a service account
+that has been added as a user in the Google Ads account with access to upload
+conversions. Enable the Data Manager API in the service account's Google Cloud
+project. The server signs a JWT with the `https://www.googleapis.com/auth/datamanager`
 scope and exchanges it for an access token, which it caches until shortly before
-expiry. An invalid service account value fails the upload; it does not fall back
-to the OAuth refresh token.
+expiry. A missing or invalid service account value fails the upload.
 
-The `x-goog-user-project` header uses `GOOGLE_DATA_MANAGER_PROJECT_ID` when that
-variable is set, otherwise the key's `project_id`. The service account must be
-allowed to use whichever quota project is sent.
+The `x-goog-user-project` header uses the optional
+`GOOGLE_DATA_MANAGER_PROJECT_ID` variable when that variable is set, otherwise
+the key's `project_id`. The service account must be allowed to use whichever
+quota project is sent.
 
-Fallback: when `GOOGLE_SERVICE_ACCOUNT_JSON` is unset or empty, the feed uses the
-legacy OAuth refresh token, which requires `GOOGLE_DATA_MANAGER_PROJECT_ID`,
-`GOOGLE_DATA_MANAGER_CLIENT_ID`, `GOOGLE_DATA_MANAGER_CLIENT_SECRET`, and
-`GOOGLE_DATA_MANAGER_REFRESH_TOKEN`.
-
-Never commit the service account key, OAuth client secret, refresh token,
-Airtable token, or cron secret. Configure them on the Railway web service.
+Never commit the service account key, Airtable token, or cron secret. Configure
+them on the Railway web service.
 
 ## Railway schedule
 
@@ -98,8 +95,7 @@ change them to `CONSENT_GRANTED` globally without a supportable consent record.
 
 1. Enable the Data Manager API in the dedicated Google Cloud project.
 2. Give the service account access to the Google Ads account and add its key as
-   `GOOGLE_SERVICE_ACCOUNT_JSON` (or authorize the legacy OAuth client with the
-   `datamanager` scope and add those variables).
+   `GOOGLE_SERVICE_ACCOUNT_JSON`.
 3. Resolve the privacy/consent follow-up above.
 4. Set `GOOGLE_OFFLINE_CONVERSIONS_ENABLED=true`. This allows real customer
    identifiers to be transmitted for validation, but does not enable live

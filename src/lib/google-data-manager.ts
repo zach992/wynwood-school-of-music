@@ -30,8 +30,6 @@ type DataManagerResponse = {
   fieldWarnings?: unknown[];
 };
 
-let cachedAccessToken: { value: string; expiresAt: number } | undefined;
-
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) throw new Error(`${name} is not set`);
@@ -61,8 +59,14 @@ let cachedServiceAccountToken:
   | { value: string; expiresAt: number; credentials: string }
   | undefined;
 
-function serviceAccountEnv(): string | undefined {
-  return process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim() || undefined;
+function serviceAccountEnv(): string {
+  const value = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+  if (!value) {
+    throw new Error(
+      "GOOGLE_SERVICE_ACCOUNT_JSON is not set; a Google service account key is required to upload offline conversions"
+    );
+  }
+  return value;
 }
 
 function parseServiceAccount(raw: string): ServiceAccount {
@@ -191,7 +195,6 @@ async function getServiceAccountAccessToken(raw: string): Promise<string> {
 
 function getUserProject(): string {
   const raw = serviceAccountEnv();
-  if (!raw) return requiredEnv("GOOGLE_DATA_MANAGER_PROJECT_ID");
   const configured = process.env.GOOGLE_DATA_MANAGER_PROJECT_ID?.trim();
   if (configured) return configured;
   const { projectId } = parseServiceAccount(raw);
@@ -204,43 +207,7 @@ function getUserProject(): string {
 }
 
 async function getAccessToken(): Promise<string> {
-  const serviceAccount = serviceAccountEnv();
-  if (serviceAccount) return getServiceAccountAccessToken(serviceAccount);
-  if (cachedAccessToken && cachedAccessToken.expiresAt > Date.now() + 5 * 60 * 1_000) {
-    return cachedAccessToken.value;
-  }
-
-  const body = new URLSearchParams({
-    client_id: requiredEnv("GOOGLE_DATA_MANAGER_CLIENT_ID"),
-    client_secret: requiredEnv("GOOGLE_DATA_MANAGER_CLIENT_SECRET"),
-    refresh_token: requiredEnv("GOOGLE_DATA_MANAGER_REFRESH_TOKEN"),
-    grant_type: "refresh_token",
-  });
-
-  const response = await fetch(TOKEN_ENDPOINT, {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body,
-    cache: "no-store",
-  });
-  const payload = (await response.json().catch(() => ({}))) as {
-    access_token?: string;
-    expires_in?: number;
-    error?: string;
-    error_description?: string;
-  };
-  if (!response.ok || !payload.access_token) {
-    throw new Error(
-      `Google OAuth token refresh failed (${response.status}): ${
-        payload.error_description || payload.error || "unknown error"
-      }`
-    );
-  }
-  cachedAccessToken = {
-    value: payload.access_token,
-    expiresAt: Date.now() + (payload.expires_in ?? 3_600) * 1_000,
-  };
-  return cachedAccessToken.value;
+  return getServiceAccountAccessToken(serviceAccountEnv());
 }
 
 export async function ingestOfflineConversion(
